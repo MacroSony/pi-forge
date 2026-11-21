@@ -15,7 +15,7 @@
 对照 Forge 检查过的 Pi 1.6 变化：
 
 - 组件的 `render()` 改为返回 `readonly string[]`。Forge 不渲染 pi-tui 组件，不受影响。
-- Forge 在 `context` hook 里中止请求时（例如遇到损坏的 Capability 事件），Pi 1.6 把这一轮记为 `stopReason: "aborted"`，以前是 `"error"`。provider 依然不会被调用，消息里依然写明操作已中止。
+- Forge 在 `context_with_system` hook 里中止请求时（例如遇到损坏的 Capability 事件），Pi 1.5.1 及之后（含 1.6）把这一轮记为 `stopReason: "aborted"`，1.5.0 及更早记为 `"error"`。被中止的这次请求依然不会派发，消息里依然写明操作已中止。
 - 默认系统提示词和 Pi 文档文件列表没有变化，**Pi Default** 模板、示例预设和 `pi-docs` 插槽沿用 1.5 的写法。
 
 ## Forge 0.5.11：Pi 1.5

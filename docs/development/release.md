@@ -16,7 +16,7 @@ The optional package is tested against the released Forge host before its own pu
 4. Test a packed main-package installation against both the documented minimum (0.87.0) and current tested Pi versions (1.6.0) using `PI_TEST_VERSION` / `TYPEBOX_TEST_VERSION`; exercise ordinary Preset/Profile/Capability behavior independently of optional delegation.
 5. Inspect `npm pack --dry-run` for package size and unexpected or missing files. Publish the verified artifact, not an unreviewed working tree.
 
-The macOS and Windows jobs run the same complete verification surface as Linux, including the real-browser editor suite. Compatibility-version (older supported releases) and scheduled latest-Pi probes remain Linux-only; they test dependency drift rather than operating-system behavior. Exact-release CI is a mandatory pre-release gate; this documentation does not record cross-platform release CI results.
+The macOS and Windows jobs run the platform-sensitive checks (unit tests, typecheck, `check:dist`, `check:packed`); the real-browser editor suite runs on Linux. Compatibility-version (older supported releases) and scheduled latest-Pi probes remain Linux-only; they test dependency drift rather than operating-system behavior. Exact-release CI is a mandatory pre-release gate; this documentation does not record cross-platform release CI results.
 
 ## Dependency policy
 

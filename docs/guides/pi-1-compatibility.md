@@ -15,7 +15,7 @@ Minimum Pi 0.87.0 and `typebox@1.3.27` remain unchanged; no host is dropped. Ord
 Pi 1.6 changes checked against Forge:
 
 - Component `render()` now returns `readonly string[]`. Forge does not render pi-tui components, so nothing changes.
-- When Forge aborts a request from its `context` hook (for example on a corrupt Capability event), Pi 1.6 records the turn with `stopReason: "aborted"` instead of `"error"`. The provider is still never called, and the message still says the operation was aborted.
+- When Forge aborts a request from its `context_with_system` hook (for example on a corrupt Capability event), Pi 1.5.1 and later, including 1.6, record the turn with `stopReason: "aborted"`; Pi 1.5.0 and earlier recorded `"error"`. The aborted request is still never dispatched, and the message still says the operation was aborted.
 - The default system prompt and the list of Pi documentation files are unchanged, so the **Pi Default** template, the example stacks and the `pi-docs` slot keep their 1.5 wording.
 
 ## Forge 0.5.11: Pi 1.5

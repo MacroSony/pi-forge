@@ -11,7 +11,7 @@ In 0.x development, breaking changes may occur in minor releases and will be exp
 ### Changed
 
 - Support Pi 1.6. Optional SDK peers expand to `>=0.87.0 <0.88.0 || 0.99.0 || 0.99.1 || 0.99.2 || >=1.0.0 <1.7.0`, development SDKs are pinned to 1.6.0, and Pi 1.5.0 joins the compatibility lanes. Minimum Pi 0.87.0 and TypeBox 1.3.27 remain unchanged. No Forge runtime code changes were needed: Pi 1.6's default prompt and documentation list are unchanged, and Forge does not render pi-tui components, so the read-only `render()` change does not affect it.
-- When Forge aborts a request before dispatch (for example on a corrupt Capability event), Pi 1.6 records the turn as `aborted` rather than `error`. The provider is still never called.
+- When Forge aborts a request before dispatch from its `context_with_system` hook (for example on a corrupt Capability event), Pi 1.5.1 and later record the turn as `aborted`; 1.5.0 and earlier recorded `error`. The aborted request is still never dispatched. Tests now expect the host's value.
 
 ## [0.5.12] - 2026-11-13
 
