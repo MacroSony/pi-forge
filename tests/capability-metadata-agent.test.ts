@@ -7,6 +7,7 @@ import { createCapabilitySnapshot } from "../src/capability-events.ts";
 
 // Keep the real SDK harness first: it installs the no-network guard before SDK imports.
 import { createCapabilityAgentHarness } from "./helpers/capability-agent-harness.ts";
+import { PRE_DISPATCH_ABORT_STOP_REASON } from "./helpers/host-abort.ts";
 
 const { initTheme, SessionManager } = await import("@earendil-works/pi-coding-agent");
 initTheme();
@@ -435,7 +436,7 @@ test("plain custom metadata anchors: real SDK regression suite", async (suite) =
 			const failedAssistant = branchOf(h)
 				.filter((entry) => entry.type === "message" && (entry as any).message?.role === "assistant")
 				.at(-1) as any;
-			assert.equal(failedAssistant?.message?.stopReason, "error");
+			assert.equal(failedAssistant?.message?.stopReason, PRE_DISPATCH_ABORT_STOP_REASON);
 
 			rewrite = false;
 			let recoveryCalls = 0;

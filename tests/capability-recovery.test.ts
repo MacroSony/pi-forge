@@ -6,6 +6,7 @@ import test from "node:test";
 
 // 1. Harness imported first so fetch guard is installed immediately
 import { createCapabilityAgentHarness, DEFAULT_INITIAL_TOOLS } from "./helpers/capability-agent-harness.ts";
+import { PRE_DISPATCH_ABORT_STOP_REASON } from "./helpers/host-abort.ts";
 
 // 2. Dynamic imports after fetch guard is active
 const { initTheme, SessionManager } = await import("@earendil-works/pi-coding-agent");
@@ -506,7 +507,7 @@ test("Capability Recovery Acceptance Suite (serialized disk, compaction, branchi
 					.getBranch()
 					.filter((e) => e.type === "message" && (e as any).message?.role === "assistant")
 					.at(-1) as any)?.message;
-				assert.equal(lastAssistant1?.stopReason, "error", "aborted run must label assistant stopReason as error");
+				assert.equal(lastAssistant1?.stopReason, PRE_DISPATCH_ABORT_STOP_REASON, "aborted run must label assistant stopReason as the host's pre-dispatch abort reason");
 				assert.match(String(lastAssistant1?.errorMessage), /abort/i, "error message must indicate abortion");
 				await h1.dispose();
 
@@ -540,7 +541,7 @@ test("Capability Recovery Acceptance Suite (serialized disk, compaction, branchi
 					.getBranch()
 					.filter((e) => e.type === "message" && (e as any).message?.role === "assistant")
 					.at(-1) as any)?.message;
-				assert.equal(lastAssistant2?.stopReason, "error", "corrupt event must label assistant stopReason as error");
+				assert.equal(lastAssistant2?.stopReason, PRE_DISPATCH_ABORT_STOP_REASON, "corrupt event must label assistant stopReason as the host's pre-dispatch abort reason");
 				assert.match(String(lastAssistant2?.errorMessage), /abort/i, "error message must indicate abortion");
 				await h2.dispose();
 			} finally {
