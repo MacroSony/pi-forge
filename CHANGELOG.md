@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 In 0.x development, breaking changes may occur in minor releases and will be explicitly noted.
 
+## [0.5.13] - Unreleased
+
+### Changed
+
+- Support Pi 1.6. Optional SDK peers expand to `>=0.87.0 <0.88.0 || 0.99.0 || 0.99.1 || 0.99.2 || >=1.0.0 <1.7.0`, development SDKs are pinned to 1.6.0, and Pi 1.5.0 joins the compatibility lanes. Minimum Pi 0.87.0 and TypeBox 1.3.27 remain unchanged. No Forge runtime code changes were needed: Pi 1.6's default prompt and documentation list are unchanged, and Forge does not render pi-tui components, so the read-only `render()` change does not affect it.
+- When Forge aborts a request before dispatch (for example on a corrupt Capability event), Pi 1.6 records the turn as `aborted` rather than `error`. The provider is still never called.
+
 ## [0.5.12] - 2026-11-13
 
 ### Fixed

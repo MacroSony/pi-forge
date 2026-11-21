@@ -2,6 +2,22 @@
 
 [Documentation](../README.md) · [简体中文](../zh-CN/guides/pi-1-compatibility.md)
 
+## Forge 0.5.13: Pi 1.6
+
+Development SDKs are pinned to **1.6.0** and the four optional SDK peers expand to:
+
+```text
+>=0.87.0 <0.88.0 || 0.99.0 || 0.99.1 || 0.99.2 || >=1.0.0 <1.7.0
+```
+
+Minimum Pi 0.87.0 and `typebox@1.3.27` remain unchanged; no host is dropped. Ordinary CI and normal packed consumers use 1.6.0; compatibility lanes keep every earlier version and add 1.5.0. The 0.5.11 and earlier sections below are historical records, not the current peer range.
+
+Pi 1.6 changes checked against Forge:
+
+- Component `render()` now returns `readonly string[]`. Forge does not render pi-tui components, so nothing changes.
+- When Forge aborts a request from its `context` hook (for example on a corrupt Capability event), Pi 1.6 records the turn with `stopReason: "aborted"` instead of `"error"`. The provider is still never called, and the message still says the operation was aborted.
+- The default system prompt and the list of Pi documentation files are unchanged, so the **Pi Default** template, the example stacks and the `pi-docs` slot keep their 1.5 wording.
+
 ## Forge 0.5.11: Pi 1.5
 
 Development SDKs are pinned to **1.5.0** and the four optional SDK peers expand to:
@@ -136,9 +152,9 @@ Published subagents 0.5.3 does not support `tools.initial`. Its pending feature 
 ```bash
 # Override both when testing a different host than the installed development SDK.
 PI_TEST_VERSION=0.87.0 TYPEBOX_TEST_VERSION=1.3.7 npm run check:packed
-PI_TEST_VERSION=1.5.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
+PI_TEST_VERSION=1.6.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
 ```
 
 Without overrides, packed checks use the coherent installed SDK family and its declared TypeBox version, not a hardcoded historical pin. Both consumers use normal npm peer resolution and check the installed versions. An optional sibling, when present, uses its declared runtime dependency; this is not a test of an unreleased local runtime.
 
-Ordinary Linux/macOS/Windows CI uses pinned Pi 1.5.0; explicit compatibility lanes (0.87.0 through 1.4.0, including 1.0.2) and scheduled latest-Pi probes run on Linux. CI on the exact release commit remains a release gate; this document does not record its result or any real-provider testing.
+Ordinary Linux/macOS/Windows CI uses pinned Pi 1.6.0; explicit compatibility lanes (0.87.0 through 1.5.0, including 1.0.2) and scheduled latest-Pi probes run on Linux. CI on the exact release commit remains a release gate; this document does not record its result or any real-provider testing.
