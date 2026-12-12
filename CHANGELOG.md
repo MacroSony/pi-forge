@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 In 0.x development, breaking changes may occur in minor releases and will be explicitly noted.
 
+## [0.5.14] - Unreleased
+
+### Changed
+
+- Support Pi 1.7, 1.8, 1.9 and 1.10. Optional SDK peers expand to `>=0.87.0 <0.88.0 || 0.99.0 || 0.99.1 || 0.99.2 || >=1.0.0 <1.11.0`, development SDKs are pinned to 1.10.0, and Pi 1.6.0, 1.7.0, 1.8.0, 1.9.0 and 1.9.1 join the compatibility lanes. Minimum Pi 0.87.0 and TypeBox 1.3.27 remain unchanged. No Forge runtime code changes were needed.
+- Pi 1.9 adds host-owned `model` and `codemode` system prompt sections. Forge keeps them, including under replace-mode stacks, and Preview shows them as host sections.
+
 ## [0.5.13] - 2026-11-21
 
 ### Changed

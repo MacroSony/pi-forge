@@ -2,6 +2,22 @@
 
 [中文文档](../README.md) · [English](../../guides/pi-1-compatibility.md)
 
+## Forge 0.5.14：Pi 1.7–1.10
+
+开发 SDK 固定为 **1.10.0**，四个可选 SDK peer 范围扩大为：
+
+```text
+>=0.87.0 <0.88.0 || 0.99.0 || 0.99.1 || 0.99.2 || >=1.0.0 <1.11.0
+```
+
+最低 Pi 0.87.0 与 `typebox@1.3.27` 保持不变，不放弃任何宿主。常规 CI 与普通打包消费者使用 1.10.0；兼容矩阵保留此前所有版本，并增加 1.6.0、1.7.0、1.8.0、1.9.0 和 1.9.1。下面 0.5.13 及更早的章节是历史记录，不是当前 peer 范围。
+
+对照 Forge 检查过的 Pi 1.7–1.10 变化：
+
+- Pi 1.9.1 在系统提示词里新增由宿主管理的 `model` 段，写明请求发给哪个模型；Pi 1.9.0 把 codemode 脚本可调用的工具移到由宿主管理的 `codemode` 段。Forge 像对待其他宿主段一样保留这两段（替换模式的预设也保留），Preview 把它们显示为宿主段。除此之外，默认系统提示词和 Pi 文档文件列表没有变化，**Pi Default** 模板、示例预设和 `pi-docs` 插槽沿用原有写法。
+- Pi 1.9.0 缩短了 `codemode` 工具的说明，文本结果类工具的说明末尾不再写 "resolves to a string"。Forge 原样传递工具声明。
+- Pi 1.10.0 让 codemode 的 `reachesTools` 一律返回空，并新增 pending namespace。Forge 不使用 `reachesTools`。
+
 ## Forge 0.5.13：Pi 1.6
 
 开发 SDK 固定为 **1.6.0**，四个可选 SDK peer 范围扩大为：
@@ -150,9 +166,9 @@ agent-core 实验 harness 的移除，不等于我们配套 runtime 使用的 co
 ```bash
 # 目标与已安装开发 SDK 不同时，请同时指定这两个版本。
 PI_TEST_VERSION=0.87.0 TYPEBOX_TEST_VERSION=1.3.7 npm run check:packed
-PI_TEST_VERSION=1.6.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
+PI_TEST_VERSION=1.10.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
 ```
 
 不指定时，packed 检查读取一致的已安装 SDK family 及其声明的 TypeBox 版本，不再硬编码旧 pin。两个消费者都使用正常 npm peer 解析，并核对实际安装版本。如果存在 optional sibling，使用它声明的 runtime 依赖；不把这当成未发布本地 runtime 的测试。
 
-常规 Linux/macOS/Windows CI 使用固定的 Pi 1.6.0；显式兼容（0.87.0 至 1.5.0，含 1.0.2）与 scheduled latest 探针运行在 Linux。目标 release commit 的 CI 仍是发布门槛；本文不记录其结果，也不代表已完成真实 provider 验收。
+常规 Linux/macOS/Windows CI 使用固定的 Pi 1.10.0；显式兼容（0.87.0 至 1.9.1，含 1.0.2）与 scheduled latest 探针运行在 Linux。目标 release commit 的 CI 仍是发布门槛；本文不记录其结果，也不代表已完成真实 provider 验收。

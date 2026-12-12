@@ -55,18 +55,18 @@ Set `CHROME_PATH` when Chrome/Chromium is outside a standard location. CI runs t
 
 ## Pi compatibility
 
-Pi-forge treats Pi-owned SDK packages (`pi-agent-core`, `pi-ai`, `pi-coding-agent`, `pi-tui`, and `typebox`) as host-provided optional peers, not private runtime dependencies. Published Forge 0.5.7 declared peer range `>=0.87.0 <0.88.0`. Forge 0.5.13 expands supported peers to the union:
+Pi-forge treats Pi-owned SDK packages (`pi-agent-core`, `pi-ai`, `pi-coding-agent`, `pi-tui`, and `typebox`) as host-provided optional peers, not private runtime dependencies. Published Forge 0.5.7 declared peer range `>=0.87.0 <0.88.0`. Forge 0.5.14 expands supported peers to the union:
 ```
->=0.87.0 <0.88.0 || 0.99.0 || 0.99.1 || 0.99.2 || >=1.0.0 <1.7.0
+>=0.87.0 <0.88.0 || 0.99.0 || 0.99.1 || 0.99.2 || >=1.0.0 <1.11.0
 ```
-The repository dev SDK fixtures are updated to `1.6.0` with `typebox@1.3.27`. The minimum supported version remains `0.87.0`; there is no claim of dual 0.86 runtime support. The running host supplies one coherent SDK instance, avoiding duplicate packages and exact-version locks while expressing the actual API requirement. See the [Pi 1.0 compatibility guide](../guides/pi-1-compatibility.md).
+The repository dev SDK fixtures are updated to `1.10.0` with `typebox@1.3.27`. The minimum supported version remains `0.87.0`; there is no claim of dual 0.86 runtime support. The running host supplies one coherent SDK instance, avoiding duplicate packages and exact-version locks while expressing the actual API requirement. See the [Pi 1.0 compatibility guide](../guides/pi-1-compatibility.md).
 
 The repository keeps exact SDK versions as development/test fixtures for reproducibility. Exact fixtures do not constrain which Pi version may load the published extension.
 
 Release validation and smoke testing verify:
 
 - the documented minimum supported Pi version (`0.87.0`);
-- the current Pi version at release time (`1.6.0`), with earlier releases (`1.0.0`, `1.0.1`, `1.0.2`, `1.0.4`, `1.1.0`, `1.2.0`, `1.3.0`, `1.4.0`, `1.5.0`) as compatibility lanes;
+- the current Pi version at release time (`1.10.0`), with earlier releases (`1.0.0`, `1.0.1`, `1.0.2`, `1.0.4`, `1.1.0`, `1.2.0`, `1.3.0`, `1.4.0`, `1.5.0`, `1.6.0`, `1.7.0`, `1.8.0`, `1.9.0`, `1.9.1`) as compatibility lanes;
 - an automated or scheduled probe of npm `latest`.
 
 Run packed installation tests against specific target versions using environment variables:
@@ -75,11 +75,11 @@ Run packed installation tests against specific target versions using environment
 # Verify packed install against pinned minimum (0.87.0):
 PI_TEST_VERSION=0.87.0 TYPEBOX_TEST_VERSION=1.3.7 npm run check:packed
 
-# Verify packed install against current Pi 1.6.0:
-PI_TEST_VERSION=1.6.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
+# Verify packed install against current Pi 1.10.0:
+PI_TEST_VERSION=1.10.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
 ```
 
-Ordinary Linux/macOS/Windows CI uses Pi 1.6.0. Linux runs the full `npm run verify`; macOS and Windows run the platform-sensitive part (unit tests, typecheck, `check:dist`, `check:packed`). Older supported versions are explicit Linux compatibility lanes running the host-sensitive checks (unit tests, typecheck, `check:packed`): pushes and pull requests cover representative hosts (minimum 0.87.0, 0.99.2, 1.0.4, 1.2.0, 1.5.0), while the weekly schedule and manual `workflow_dispatch` runs cover every listed historical fixture (0.87.0/0.87.1, 0.99.0–0.99.2, 1.0.0/1.0.1/1.0.2/1.0.4, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0) with the full suite. Passing CI on the exact release commit is a release gate (its result is not recorded in this document); a release that changes the supported host range also needs a passing manual full run on that commit.
+Ordinary Linux/macOS/Windows CI uses Pi 1.10.0. Linux runs the full `npm run verify`; macOS and Windows run the platform-sensitive part (unit tests, typecheck, `check:dist`, `check:packed`). Older supported versions are explicit Linux compatibility lanes running the host-sensitive checks (unit tests, typecheck, `check:packed`): pushes and pull requests cover representative hosts (minimum 0.87.0, 0.99.2, 1.0.4, 1.2.0, 1.9.1), while the weekly schedule and manual `workflow_dispatch` runs cover every listed historical fixture (0.87.0/0.87.1, 0.99.0–0.99.2, 1.0.0/1.0.1/1.0.2/1.0.4, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1) with the full suite. Passing CI on the exact release commit is a release gate (its result is not recorded in this document); a release that changes the supported host range also needs a passing manual full run on that commit.
 
 Document the tested range separately from peer constraints. Pi-coupled experimental subagent capabilities must preflight against the actual host and fail closed with a precise compatibility diagnostic when required APIs are unavailable; ordinary stacks and profiles should remain usable.
 
