@@ -7,6 +7,7 @@ import { chromium, type Browser } from "playwright-core";
 import { createCapabilityAgentHarness, type CapabilityAgentHarness } from "../tests/helpers/capability-agent-harness.ts";
 import type { WebEditorPreview, WebEditorServer } from "../src/web-editor/types.ts";
 import { observeClipboardWrites, assertClipboardText } from "./helpers/clipboard.ts";
+import { HOST_HAS_MODEL_SECTION } from "../tests/helpers/host-sections.ts";
 import { initTheme } from "@earendil-works/pi-coding-agent";
 initTheme();
 
@@ -171,7 +172,10 @@ test(`built editor uses projected text and separate tools without management inf
 		const systems = compiled.locator(".context-diff-section.role-system");
 		assert.equal(await systems.count(), native ? 4 : 2, "base, tool-change history, and meaningful rule updates; empty refresh hidden");
 		if (native) {
-			assert.equal(await compiled.locator(".preview-named-section").count(), 2);
+			const namedSections = await compiled.locator(".preview-named-section").allTextContents();
+			assert.equal(namedSections.filter(text => text.startsWith("forge-capability-")).length, 2);
+			assert.equal(namedSections.length, HOST_HAS_MODEL_SECTION ? 3 : 2, "only the two capability sections, plus Pi 1.9.1+'s host model section");
+			if (HOST_HAS_MODEL_SECTION) assert.match(namedSections[0], /^model/);
 			assert.doesNotMatch((await compiled.locator(".section-text").allTextContents()).join("\n"), /Updated system prompt section/);
 		}
 		// The independent Session workspace must not replace the Preset editor dock.
