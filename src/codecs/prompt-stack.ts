@@ -683,7 +683,9 @@ function validateToolNameList(policy: PromptToolPolicy | undefined, key: "initia
 			// scriptOnly never grants access, so a blocked name is inert rather than contradictory.
 			diagnostics.push(key === "initial"
 				? { level: "error", message: `tools.initial tool "${name}" is blocked by the allow/deny policy.` }
-				: { level: "warning", message: `tools.scriptOnly tool "${name}" is blocked by the allow/deny policy; scriptOnly does not grant access.` });
+				: name.includes("__") && !policy?.deny?.length
+					? { level: "warning", message: `tools.scriptOnly tool "${name}" is not directly allowed; it requires an authorized same-source namespace parent.` }
+					: { level: "warning", message: `tools.scriptOnly tool "${name}" is blocked by the allow/deny policy; scriptOnly does not grant access.` });
 		}
 	}
 	return diagnostics;

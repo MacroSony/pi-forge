@@ -390,6 +390,7 @@ function normalizeResourceList(value: any) {
       source: typeof resource.source === "string" ? resource.source : "",
       group: resource.group && typeof resource.group.id === "string" && typeof resource.group.label === "string"
         ? { id: resource.group.id, label: resource.group.label } : undefined,
+      namespaceParents: Array.isArray(resource.namespaceParents) ? resource.namespaceParents.filter((name: unknown) => typeof name === "string") : undefined,
       exposure: typeof resource.exposure === "string" ? resource.exposure : undefined,
       baselineActive: typeof resource.baselineActive === "boolean" ? resource.baselineActive : undefined,
       active: resource.active === true,

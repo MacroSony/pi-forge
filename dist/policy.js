@@ -1,5 +1,16 @@
 export function hasToolSelectionPolicy(policy) {
-    return hasResourcePolicy(policy) || Array.isArray(policy?.initial);
+    return hasResourcePolicy(policy) || Array.isArray(policy?.initial) || hasScriptOnlyPolicy(policy);
+}
+function hasScriptOnlyPolicy(policy) {
+    return Array.isArray(policy?.scriptOnly) && policy.scriptOnly.length > 0;
+}
+/** Exact match only: naming a namespace parent does not cover its children. */
+export function isScriptOnlyTool(name, policy) {
+    return hasScriptOnlyPolicy(policy) && policy.scriptOnly.includes(name);
+}
+/** Exposures Pi keeps callable from scripts while the tool is not declared to the model. */
+export function isScriptCallableExposure(exposure) {
+    return exposure === "codemode" || exposure === "deferred";
 }
 export function hasResourcePolicy(policy) {
     return !!policy && (hasEffectiveAllowPolicy(policy.allow) || hasPatterns(policy.deny));

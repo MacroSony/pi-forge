@@ -47,6 +47,11 @@ export type PromptResourcePolicy = {
 };
 export type PromptToolPolicy = PromptResourcePolicy & {
     initial?: string[];
+    /**
+     * Exact names of tools that scripts may call but the model may not call
+     * directly. A modifier on otherwise authorized tools, never a grant.
+     */
+    scriptOnly?: string[];
 };
 export interface PromptStackDefaults {
     syntheticMessagesVisible?: boolean;

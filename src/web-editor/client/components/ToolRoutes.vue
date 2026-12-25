@@ -25,12 +25,14 @@ const rows = computed(() => {
 		if (needle && !`${name} ${tool?.exposure ?? ""}`.toLowerCase().includes(needle)) return [];
 		const supported = tool?.exposure === "codemode" || tool?.exposure === "deferred";
 		const match = matchesAnyPattern(name, props.patterns);
-		const denied = props.mode === "deny" ? match : props.mode === "allow" && !!props.patterns.length && !match;
+		const viaParent = tool?.namespaceParents?.some(parent => base.has(parent));
+		const denied = props.mode === "deny" ? match : props.mode === "allow" && !!props.patterns.length && !match && !viaParent;
 		const checked = restricted.has(name);
 		const warning = checked && !supported;
 		const draft = !tool ? t("routes.missing") : warning ? t("routes.unsupported")
 			: denied ? t("routes.blocked") : tool.exposure === "hidden" ? t("routes.hidden")
-			: !base.has(name) ? t("routes.later") : checked ? t("routes.only") : t("routes.base");
+			: !base.has(name) && !viaParent ? t("routes.later") : checked ? t("routes.only")
+			: !base.has(name) ? t("routes.parent") : t("routes.base");
 		return [{ name, tool, supported, checked, warning, draft }];
 	});
 });

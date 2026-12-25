@@ -95,7 +95,7 @@ test("every action returns schema-valid structured data beside unchanged text an
 			{ id: "plain", tools: { add: [], remove: [] } },
 		] });
 		assert.equal(textOf(list), "id: review (Review Mode)\n  description: Read-only review.\n  tools: +(none); -fake_write\n\nid: plain\n  tools: +(none); -(none)");
-		assert.equal(list.result.details.capabilities[0].description, undefined, "details keep their existing shape");
+		assert.equal(list.result.details.capabilities[0].description, "Read-only review.", "one authorized snapshot supplies text and structured content");
 
 		const enabled = check(await call(harness, "forge_capability", { action: "enable", id: "review" }));
 		assert.equal(enabled.idempotent, false);
@@ -139,12 +139,12 @@ test("human-owned activations are reported but stay protected, and failures have
 	});
 });
 
-test("structured patches are copies and a failed description lookup does not fail list", async () => {
+test("structured patches are copies and listing never rereads bindings", async () => {
 	let definition: any;
 	const tools = { add: ["a"], remove: [] };
 	registerCapabilityTool({ registerTool: (tool: unknown) => { definition = tool; }, getActiveTools: () => [] } as any, {
 		executeAgentTool: async () => ({ content: [{ type: "text", text: "text" }], details: { action: "list", capabilities: [{ id: "x", name: undefined, tools }] } }),
-		readBindings: () => ({ ok: false, error: "changed" }),
+		readBindings: () => { throw new Error("must not reread"); },
 	} as any);
 	const result = await definition.execute("call", { action: "list" }, undefined, undefined, {});
 	assert.deepEqual(result.structuredContent, { action: "list", capabilities: [{ id: "x", tools }] });

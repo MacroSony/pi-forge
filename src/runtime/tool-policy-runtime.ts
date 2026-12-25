@@ -328,8 +328,20 @@ export function createToolPolicyRuntime(pi: ExtensionAPI, getActiveStack: () => 
 			: baseline ?? current;
 		const baselineTools = new Set(sourceBaseline);
 		const snippets = options.toolSnippets ?? {};
-		const tools = pi.getAllTools()
-			.map((tool) => normalizeToolResource(tool, activeTools, snippets, baselineTools))
+		const catalog = pi.getAllTools();
+		const sources = new Map(catalog.map(tool => [tool.name, registrationSource(tool.sourceInfo)]));
+		const tools = catalog
+			.map(tool => {
+				const resource = normalizeToolResource(tool, activeTools, snippets, baselineTools);
+				const source = sources.get(tool.name);
+				if (source) {
+					for (let i = tool.name.indexOf("__"); i >= 0; i = tool.name.indexOf("__", i + 1)) {
+						const parent = tool.name.slice(0, i);
+						if (sources.get(parent) === source) (resource.namespaceParents ??= []).push(parent);
+					}
+				}
+				return resource;
+			})
 			.filter(hasPolicyResourceName)
 			.sort(comparePolicyResource);
 		const skills = (options.skills ?? [])

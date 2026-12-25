@@ -894,7 +894,7 @@ export function createCapabilityRuntime(pi, workspace, tools) {
                 content: [{ type: "text", text }],
                 details: {
                     action: "list",
-                    capabilities: eligible.map((b) => ({ id: b.id, name: b.capability.name, tools: b.capability.tools })),
+                    capabilities: eligible.map((b) => ({ id: b.id, name: b.capability.name, ...(b.capability.description ? { description: b.capability.description } : {}), tools: b.capability.tools })),
                 },
             };
         }

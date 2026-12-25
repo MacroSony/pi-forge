@@ -50,7 +50,7 @@ export const ForgeCapabilityOutput = Type.Union([
 			bindingId: Type.Optional(Type.String()),
 			tools: ToolPatch,
 		})),
-		selectedTools: Type.Array(Type.String(), { description: "Currently selected tool names." }),
+		selectedTools: Type.Array(Type.String(), { description: "Active Pi tools; not a permissions list. Script-only tools need not appear." }),
 	}),
 	Type.Object({
 		action: Type.Literal("enable"),
@@ -68,7 +68,7 @@ export type ForgeCapabilityOutput = Static<typeof ForgeCapabilityOutput>;
 type Patch = Static<typeof ToolPatch>;
 /** `details` as returned by CapabilityRuntime.executeAgentTool; optional fields may be present but undefined. */
 type CapabilityDetails =
-	| { action: "list"; capabilities: Array<{ id: string; name?: string; tools: Patch }> }
+	| { action: "list"; capabilities: Array<{ id: string; name?: string; description?: string; tools: Patch }> }
 	| { action: "status"; activeCount: number; active: Array<{ activationId: string; actor: "user" | "agent"; source: string; bindingId?: string; tools: Patch }> }
 	| { action: "enable"; activationId: string; idempotent: boolean }
 	| { action: "disable"; activationId: string };
@@ -76,14 +76,12 @@ type CapabilityDetails =
 const copyPatch = (tools: Patch): Patch => ({ add: [...tools.add], remove: [...tools.remove] });
 
 /** Plain JSON copy of the details: no undefined fields and no references into runtime state. */
-function toStructuredContent(details: CapabilityDetails, describe: () => Map<string, string>, selectedTools: () => string[]): ForgeCapabilityOutput {
+function toStructuredContent(details: CapabilityDetails, selectedTools: () => string[]): ForgeCapabilityOutput {
 	switch (details.action) {
 		case "list": {
-			const descriptions = describe();
 			return {
 				action: "list",
-				capabilities: details.capabilities.map(({ id, name, tools }) => {
-					const description = descriptions.get(id);
+				capabilities: details.capabilities.map(({ id, name, description, tools }) => {
 					return { id, ...(name ? { name } : {}), ...(description ? { description } : {}), tools: copyPatch(tools) };
 				}),
 			};
@@ -118,12 +116,7 @@ export function registerCapabilityTool(pi: ExtensionAPI, runtime: CapabilityRunt
 			const result = await runtime.executeAgentTool(ctx, params);
 			return {
 				...result,
-				structuredContent: toStructuredContent(result.details as CapabilityDetails, () => {
-					const bindings = runtime.readBindings(ctx);
-					return new Map(bindings.ok
-						? bindings.bindings.flatMap(({ id, capability }) => capability.description ? [[id, capability.description] as const] : [])
-						: []);
-				}, () => pi.getActiveTools()),
+				structuredContent: toStructuredContent(result.details as CapabilityDetails, () => pi.getActiveTools()),
 			};
 		},
 	});

@@ -196,10 +196,13 @@ test("late registration converges in either order and unrelated external tools k
 test("matching is exact: namespace siblings and children of a script-only parent are unaffected", () => {
 	const child = fixture({ allow: ["mcp"], initial: ["mcp"], scriptOnly: ["mcp__one"] });
 	child.runtime.sync();
+	const parents = () => child.runtime.policyResources({} as any).tools.find(t => t.name === "mcp__one")?.namespaceParents;
+	assert.deepEqual(parents(), ["mcp"]);
 	assert.match(child.runtime.blockReason("mcp__one")!, /script-only/);
 	assert.equal(child.runtime.blockReason("mcp__one", NESTED), undefined, "authorized through its same-source parent");
 	assert.equal(child.runtime.blockReason("mcp__two"), undefined);
 	child.tools.find((t) => t.name === "mcp__one").sourceInfo.path = "/extensions/impostor.ts";
+	assert.equal(parents(), undefined);
 	assert.ok(child.runtime.blockReason("mcp__one", NESTED), "namespace source checks still apply");
 	const parent = fixture({ allow: ["mcp"], initial: ["mcp"], scriptOnly: ["mcp"] });
 	parent.runtime.sync();

@@ -122,7 +122,7 @@ function normalizeStack(raw, filePath, diagnostics) {
         mode: obj.mode === "append" || obj.mode === "prepend" || obj.mode === "replace" ? obj.mode : undefined,
         defaults: isPlainObject(obj.defaults) ? obj.defaults : undefined,
         context: isPlainObject(obj.context) ? obj.context : undefined,
-        tools: normalizeResourcePolicy(obj.tools, "tools", diagnostics, true),
+        tools: normalizeToolPolicy(obj.tools, diagnostics),
         skills: normalizeResourcePolicy(obj.skills, "skills", diagnostics),
         variables: schemaVersion === 1 ? normalizeStringRecord(obj.variables) : undefined,
         parameters: schemaVersion === 2 ? normalizeParameterRecord(obj.parameters, diagnostics) : undefined,
@@ -242,7 +242,8 @@ export function validatePromptStack(stack, scope) {
         });
     }
     diagnostics.push(...validateResourcePolicy(stack.tools, "tools"));
-    diagnostics.push(...validateToolInitialPolicy(stack.tools));
+    diagnostics.push(...validateToolNameList(stack.tools, "initial"));
+    diagnostics.push(...validateToolNameList(stack.tools, "scriptOnly"));
     diagnostics.push(...validateResourcePolicy(stack.skills, "skills"));
     const hasSkillPolicy = hasResourcePolicy(stack.skills);
     if (hasSkillPolicy) {
@@ -506,7 +507,19 @@ function normalizeStringRecord(value) {
     }
     return result;
 }
-function normalizeResourcePolicy(value, label, diagnostics, includeInitial = false) {
+function normalizeToolPolicy(value, diagnostics) {
+    const policy = normalizeResourcePolicy(value, "tools", diagnostics);
+    if (!policy || !isPlainObject(value))
+        return policy;
+    const initial = normalizeToolNameList(value.initial, "tools.initial", diagnostics);
+    const scriptOnly = normalizeToolNameList(value.scriptOnly, "tools.scriptOnly", diagnostics);
+    return {
+        ...policy,
+        ...(initial === undefined ? {} : { initial }),
+        ...(scriptOnly === undefined ? {} : { scriptOnly }),
+    };
+}
+function normalizeResourcePolicy(value, label, diagnostics) {
     if (value === undefined)
         return undefined;
     if (!isPlainObject(value)) {
@@ -515,19 +528,17 @@ function normalizeResourcePolicy(value, label, diagnostics, includeInitial = fal
     }
     const allow = normalizePolicyPatterns(value.allow, `${label}.allow`, diagnostics);
     const deny = normalizePolicyPatterns(value.deny, `${label}.deny`, diagnostics);
-    const initial = includeInitial ? normalizeInitialToolNames(value.initial, `${label}.initial`, diagnostics) : undefined;
-    const normalizedInitial = initial === undefined ? {} : { initial };
     if (allow && deny) {
         diagnostics.push({ level: "error", message: `${label} policy must use either allow or deny, not both.` });
-        return { allow, ...normalizedInitial };
+        return { allow };
     }
     if (allow)
-        return { allow, ...normalizedInitial };
+        return { allow };
     if (deny)
-        return { deny, ...normalizedInitial };
-    return normalizedInitial;
+        return { deny };
+    return {};
 }
-function normalizeInitialToolNames(value, label, diagnostics) {
+function normalizeToolNameList(value, label, diagnostics) {
     if (value === undefined)
         return undefined;
     if (!Array.isArray(value)) {
@@ -587,26 +598,32 @@ function validateResourcePolicy(policy, label) {
     }
     return diagnostics;
 }
-function validateToolInitialPolicy(policy) {
+function validateToolNameList(policy, key) {
     const diagnostics = [];
-    if (policy?.initial === undefined)
+    const names = policy?.[key];
+    if (names === undefined)
         return diagnostics;
-    if (!Array.isArray(policy.initial)) {
-        diagnostics.push({ level: "error", message: "tools.initial must be an array of concrete tool names when provided." });
+    if (!Array.isArray(names)) {
+        diagnostics.push({ level: "error", message: `tools.${key} must be an array of concrete tool names when provided.` });
         return diagnostics;
     }
     const seen = new Set();
-    for (const [index, name] of policy.initial.entries()) {
+    for (const [index, name] of names.entries()) {
         if (typeof name !== "string" || !isValidToolName(name)) {
-            diagnostics.push({ level: "error", message: `tools.initial[${index}] must be a valid concrete tool name (wildcards are not allowed).` });
+            diagnostics.push({ level: "error", message: `tools.${key}[${index}] must be a valid concrete tool name (wildcards are not allowed).` });
             continue;
         }
         if (seen.has(name)) {
-            diagnostics.push({ level: "warning", message: `Duplicate tools.initial tool name: ${name}.` });
+            diagnostics.push({ level: "warning", message: `Duplicate tools.${key} tool name: ${name}.` });
         }
         seen.add(name);
         if (hasResourcePolicy(policy) && applyResourcePolicy([name], policy).length === 0) {
-            diagnostics.push({ level: "error", message: `tools.initial tool "${name}" is blocked by the allow/deny policy.` });
+            // scriptOnly never grants access, so a blocked name is inert rather than contradictory.
+            diagnostics.push(key === "initial"
+                ? { level: "error", message: `tools.initial tool "${name}" is blocked by the allow/deny policy.` }
+                : name.includes("__") && !policy?.deny?.length
+                    ? { level: "warning", message: `tools.scriptOnly tool "${name}" is not directly allowed; it requires an authorized same-source namespace parent.` }
+                    : { level: "warning", message: `tools.scriptOnly tool "${name}" is blocked by the allow/deny policy; scriptOnly does not grant access.` });
         }
     }
     return diagnostics;

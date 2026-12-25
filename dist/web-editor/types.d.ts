@@ -252,6 +252,10 @@ export interface WebEditorCreateStackOptions {
     scope?: "global" | "project";
 }
 export interface WebEditorPolicyResource {
+    /** Host-reported exposure, absent on earlier hosts. It is not an execution permission. */
+    exposure?: string;
+    /** Same-registrar tool names eligible to authorize this namespace child. */
+    namespaceParents?: string[];
     name: string;
     description?: string;
     source?: string;

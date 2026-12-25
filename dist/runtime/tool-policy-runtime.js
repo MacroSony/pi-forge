@@ -1,10 +1,12 @@
 import { formatStatusText } from "../status-text.js";
 import { basename } from "node:path";
 import { isValidToolName } from "../codecs/capability.js";
-import { applyResourcePolicy, hasResourcePolicy, hasToolSelectionPolicy, matchesAnyPattern } from "../policy.js";
+import { applyResourcePolicy, hasResourcePolicy, hasToolSelectionPolicy, isScriptCallableExposure, isScriptOnlyTool, matchesAnyPattern } from "../policy.js";
 export function createToolPolicyRuntime(pi, getActiveStack) {
     let baseline;
     let lastApplied;
+    // Policy of the last sync: the one under which later external activations happened.
+    let appliedPolicy;
     let capabilityPatches = [];
     function filterKnownTools(names) {
         const known = new Set(pi.getAllTools().map((tool) => tool.name));
@@ -50,6 +52,23 @@ export function createToolPolicyRuntime(pi, getActiveStack) {
         result = result.filter((name) => !allRemoved.has(name));
         return result;
     }
+    /** What Forge declares to the model: the effective set without script-only tools. */
+    function declaredTools(effective, policy) {
+        return effective.filter((name) => !isScriptOnlyTool(name, policy));
+    }
+    /**
+     * Absorb external activations into the restorable baseline. Every sync removes
+     * script-only declarations, so tool_search can load the same tool again and
+     * again; those activations must not turn into a baseline that authorizes it.
+     */
+    function reconcileBaseline(saved, applied, current) {
+        const policy = appliedPolicy ?? getActiveStack()?.stack.tools;
+        const tools = pi.getAllTools();
+        const considered = current.filter((name) => applied.includes(name)
+            || !isScriptOnlyTool(name, policy)
+            || !isScriptCallableExposure(toolExposure(tools, name)));
+        return reconcileToolPolicyBaseline(saved, applied, considered);
+    }
     // Authorization depends only on Forge's effective set, never retained host tools.
     function toolAuthorization(toolName, effective, policy, tools = pi.getAllTools()) {
         if (hasResourcePolicy(policy) && matchesAnyPattern(toolName, policy?.deny ?? []))
@@ -75,26 +94,27 @@ export function createToolPolicyRuntime(pi, getActiveStack) {
         }
         const currentTools = filterKnownTools(pi.getActiveTools());
         if (baseline && lastApplied)
-            baseline = reconcileToolPolicyBaseline(baseline, lastApplied, currentTools);
+            baseline = reconcileBaseline(baseline, lastApplied, currentTools);
         const sourceTools = baseline ?? currentTools;
         baseline ??= [...sourceTools];
         const effective = computeEffectiveTools(policy, sourceTools);
-        const nextTools = [...effective];
+        const nextTools = declaredTools(effective, policy);
         const tools = pi.getAllTools();
         for (const name of currentTools) {
-            if (nextTools.includes(name))
+            if (nextTools.includes(name) || isScriptOnlyTool(name, policy))
                 continue;
             const authorization = toolAuthorization(name, effective, policy, tools);
             if (authorization === "stack-deny" || authorization === "capability-remove")
                 continue;
             // Older hosts omit exposure: treat them as direct, preserving selection behavior.
-            const exposure = tools.find((tool) => tool.name === name)?.exposure ?? "direct";
-            if (authorization === "authorized" || exposure === "deferred" || exposure === "codemode")
+            const exposure = toolExposure(tools, name) ?? "direct";
+            if (authorization === "authorized" || isScriptCallableExposure(exposure))
                 nextTools.push(name);
         }
         if (!sameStringSet(currentTools, nextTools))
             pi.setActiveTools(nextTools);
         lastApplied = [...nextTools];
+        appliedPolicy = policy;
         if (ctx) {
             const label = nextTools.length > 0 ? `tools:${nextTools.length}` : "tools:none";
             ctx.ui.setStatus("pi-forge-tools", formatStatusText(ctx, nextTools.length > 0 ? "accent" : "warning", label));
@@ -104,13 +124,14 @@ export function createToolPolicyRuntime(pi, getActiveStack) {
         if (baseline) {
             const currentTools = filterKnownTools(pi.getActiveTools());
             if (lastApplied)
-                baseline = reconcileToolPolicyBaseline(baseline, lastApplied, currentTools);
+                baseline = reconcileBaseline(baseline, lastApplied, currentTools);
             const restoredTools = filterKnownTools(baseline);
             if (!sameStringSet(currentTools, restoredTools))
                 pi.setActiveTools(restoredTools);
             baseline = undefined;
         }
         lastApplied = undefined;
+        appliedPolicy = undefined;
         capabilityPatches = [];
         if (ctx)
             ctx.ui.setStatus("pi-forge-tools", undefined);
@@ -170,11 +191,13 @@ export function createToolPolicyRuntime(pi, getActiveStack) {
             }
             baseline = [...restored.baseline];
             lastApplied = [...restored.lastApplied];
+            appliedPolicy = undefined;
         }
         capabilityPatches = patches.map((patch) => ({ add: [...patch.add], remove: [...patch.remove] }));
         if (restored) {
             const current = filterKnownTools(pi.getActiveTools());
-            const expected = computeEffectiveTools(getActiveStack()?.stack.tools, restored.baseline);
+            const policy = getActiveStack()?.stack.tools;
+            const expected = declaredTools(computeEffectiveTools(policy, restored.baseline), policy);
             // A crash can land before or after the executable-selection update. Neither
             // known side of this transition is an external tool change. Reconcile only
             // distinguishable third-party differences against the saved applied set.
@@ -182,7 +205,7 @@ export function createToolPolicyRuntime(pi, getActiveStack) {
                 lastApplied = [...current];
         }
     }
-    function blockReason(toolName) {
+    function blockReason(toolName, parentToolCallId) {
         const active = getActiveStack();
         const policy = active?.stack.tools;
         // Recompute from Forge state, never from the host's active list or
@@ -196,7 +219,18 @@ export function createToolPolicyRuntime(pi, getActiveStack) {
         if (authorization === "capability-remove") {
             return `Tool "${toolName}" is blocked by active capability.`;
         }
-        if (!active || !hasResourcePolicy(policy) || authorization === "authorized")
+        const scriptOnly = active !== undefined && isScriptOnlyTool(toolName, policy);
+        if (scriptOnly && authorization === "authorized") {
+            if (!parentToolCallId) {
+                return `Tool "${toolName}" is script-only in prompt stack "${active.stack.id}". Call it from a codemode script instead of directly.`;
+            }
+            if (isScriptCallableExposure(toolExposure(tools, toolName)))
+                return undefined;
+            return `Tool "${toolName}" is script-only in prompt stack "${active.stack.id}", but its registered exposure does not support script-only use (requires codemode or deferred).`;
+        }
+        // Script-only names always need explicit authorization, even where a preset
+        // without allow/deny would leave other tools ungated.
+        if (!active || (!scriptOnly && !hasResourcePolicy(policy)) || authorization === "authorized")
             return undefined;
         const targetSource = registrationSource(tools.find((tool) => tool.name === toolName)?.sourceInfo);
         // A namespace child whose same-source parent is permitted (but not
@@ -213,13 +247,13 @@ export function createToolPolicyRuntime(pi, getActiveStack) {
     }
     function previewToolNames(stack) {
         const sourceTools = filterKnownTools(baseline ?? pi.getActiveTools());
-        return computeEffectiveTools(stack?.tools, sourceTools);
+        return declaredTools(computeEffectiveTools(stack?.tools, sourceTools), stack?.tools);
     }
     function previewOptions(base, stack) {
         // Captured prompt options may predate activation OR restoration. The live
         // baseline/current selection is authoritative, including an empty selection.
         const sessionTools = filterKnownTools(baseline ?? pi.getActiveTools());
-        const selectedTools = computeEffectiveTools(stack.tools, sessionTools);
+        const selectedTools = declaredTools(computeEffectiveTools(stack.tools, sessionTools), stack.tools);
         const selectedToolSet = new Set(selectedTools);
         const toolSnippets = filterToolSnippets(base.toolSnippets ?? {}, selectedToolSet);
         const toolInfos = pi.getAllTools();
@@ -251,12 +285,25 @@ export function createToolPolicyRuntime(pi, getActiveStack) {
         const current = filterKnownTools(pi.getActiveTools());
         const activeTools = new Set(current);
         const sourceBaseline = baseline && lastApplied
-            ? reconcileToolPolicyBaseline(baseline, lastApplied, current)
+            ? reconcileBaseline(baseline, lastApplied, current)
             : baseline ?? current;
         const baselineTools = new Set(sourceBaseline);
         const snippets = options.toolSnippets ?? {};
-        const tools = pi.getAllTools()
-            .map((tool) => normalizeToolResource(tool, activeTools, snippets, baselineTools))
+        const catalog = pi.getAllTools();
+        const sources = new Map(catalog.map(tool => [tool.name, registrationSource(tool.sourceInfo)]));
+        const tools = catalog
+            .map(tool => {
+            const resource = normalizeToolResource(tool, activeTools, snippets, baselineTools);
+            const source = sources.get(tool.name);
+            if (source) {
+                for (let i = tool.name.indexOf("__"); i >= 0; i = tool.name.indexOf("__", i + 1)) {
+                    const parent = tool.name.slice(0, i);
+                    if (sources.get(parent) === source)
+                        (resource.namespaceParents ??= []).push(parent);
+                }
+            }
+            return resource;
+        })
             .filter(hasPolicyResourceName)
             .sort(comparePolicyResource);
         const skills = (options.skills ?? [])
@@ -294,6 +341,10 @@ export function reconcileToolPolicyBaseline(baseline, lastApplied, current) {
         ...current.filter((name) => baselineSet.has(name) && !baseline.includes(name)),
     ];
 }
+/** Undefined on hosts without exposure support and for unregistered tools. */
+function toolExposure(tools, name) {
+    return tools.find((tool) => tool.name === name)?.exposure;
+}
 function filterToolSnippets(snippets, selectedTools) {
     const filtered = {};
     for (const [name, snippet] of Object.entries(snippets)) {
@@ -309,6 +360,7 @@ function normalizeToolResource(tool, activeTools, snippets, baselineTools) {
         description: stringValue(tool.description) ?? stringValue(tool.promptSnippet) ?? snippets[name],
         source: sourceLabel(tool.sourceInfo),
         group: sourceGroup(tool.sourceInfo),
+        ...(typeof tool.exposure === "string" ? { exposure: tool.exposure } : {}),
         active: activeTools.has(name),
         baselineActive: baselineTools.has(name),
     };

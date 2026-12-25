@@ -10,7 +10,8 @@ export interface ToolPolicySnapshot {
 export interface ToolPolicyRuntime {
     sync(ctx?: ExtensionContext): void;
     restore(ctx?: ExtensionContext): void;
-    blockReason(toolName: string): string | undefined;
+    /** `parentToolCallId` is set by Pi when another tool, such as a codemode script, made the call. */
+    blockReason(toolName: string, parentToolCallId?: string): string | undefined;
     previewToolNames(stack: PromptStack | undefined): string[];
     previewOptions(base: BuildSystemPromptOptions, stack: PromptStack): BuildSystemPromptOptions;
     policyResources(options: BuildSystemPromptOptions): WebEditorPolicyResources;

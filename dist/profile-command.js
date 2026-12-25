@@ -376,10 +376,11 @@ function formatDrift(field, render) {
     return field.changed ? `${render(field.expected)} → ${render(field.actual)}` : "unchanged";
 }
 function formatToolPolicy(policy) {
+    const scriptOnly = policy?.scriptOnly?.length ? `; script-only ${policy.scriptOnly.join(", ")}` : "";
     if (policy?.allow?.length)
-        return `allow ${policy.allow.join(", ")}`;
+        return `allow ${policy.allow.join(", ")}${scriptOnly}`;
     if (policy?.deny?.length)
-        return `deny ${policy.deny.join(", ")}`;
-    return "unrestricted runtime baseline";
+        return `deny ${policy.deny.join(", ")}${scriptOnly}`;
+    return `unrestricted runtime baseline${scriptOnly}`;
 }
 //# sourceMappingURL=profile-command.js.map

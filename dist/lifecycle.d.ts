@@ -17,7 +17,7 @@ export interface LifecycleDeps {
     notifyActivePreset(ctx: ExtensionContext, detail: string): void;
     syncActiveToolPolicy(ctx?: ExtensionContext): void;
     restoreActiveToolPolicy(): void;
-    toolPolicyBlockReason(toolName: string): string | undefined;
+    toolPolicyBlockReason(toolName: string, parentToolCallId?: string): string | undefined;
     persistActiveSelection(): void;
     recordCompileDiagnostics(ctx: ExtensionContext, diagnostics: PromptStackDiagnostic[]): void;
     restorePersistedActiveId(id?: string): void;
