@@ -25,7 +25,7 @@ export interface LifecycleDeps {
 	notifyActivePreset(ctx: ExtensionContext, detail: string): void;
 	syncActiveToolPolicy(ctx?: ExtensionContext): void;
 	restoreActiveToolPolicy(): void;
-	toolPolicyBlockReason(toolName: string): string | undefined;
+	toolPolicyBlockReason(toolName: string, parentToolCallId?: string): string | undefined;
 	persistActiveSelection(): void;
 	recordCompileDiagnostics(ctx: ExtensionContext, diagnostics: PromptStackDiagnostic[]): void;
 	restorePersistedActiveId(id?: string): void;
@@ -168,11 +168,12 @@ export function registerLifecycleHandlers(
 
 	pi.on("tool_call", async (event) => {
 		// Gate every target, including codemode calls carrying parentToolCallId.
-		// A parent call is not itself an authorization credential.
+		// A parent call is not itself an authorization credential; it only tells
+		// the policy that a script-only tool was not called directly.
 		if (deps.isCapabilityRestoring?.()) {
 			return { block: true, reason: "Forge is restoring tool policy. Please retry once restoration finishes." };
 		}
-		const reason = deps.toolPolicyBlockReason(event.toolName);
+		const reason = deps.toolPolicyBlockReason(event.toolName, event.parentToolCallId);
 		return reason ? { block: true, reason } : undefined;
 	});
 

@@ -503,7 +503,8 @@ function formatDrift<T>(field: AgentProfileDriftField<T>, render: (value: T) => 
 }
 
 function formatToolPolicy(policy: PromptStack["tools"]): string {
-	if (policy?.allow?.length) return `allow ${policy.allow.join(", ")}`;
-	if (policy?.deny?.length) return `deny ${policy.deny.join(", ")}`;
-	return "unrestricted runtime baseline";
+	const scriptOnly = policy?.scriptOnly?.length ? `; script-only ${policy.scriptOnly.join(", ")}` : "";
+	if (policy?.allow?.length) return `allow ${policy.allow.join(", ")}${scriptOnly}`;
+	if (policy?.deny?.length) return `deny ${policy.deny.join(", ")}${scriptOnly}`;
+	return `unrestricted runtime baseline${scriptOnly}`;
 }

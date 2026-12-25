@@ -1,7 +1,21 @@
 import type { PromptResourcePolicy, PromptToolPolicy } from "./types.ts";
 
 export function hasToolSelectionPolicy(policy: PromptToolPolicy | undefined): boolean {
-	return hasResourcePolicy(policy) || Array.isArray(policy?.initial);
+	return hasResourcePolicy(policy) || Array.isArray(policy?.initial) || hasScriptOnlyPolicy(policy);
+}
+
+function hasScriptOnlyPolicy(policy: PromptToolPolicy | undefined): boolean {
+	return Array.isArray(policy?.scriptOnly) && policy.scriptOnly.length > 0;
+}
+
+/** Exact match only: naming a namespace parent does not cover its children. */
+export function isScriptOnlyTool(name: string, policy: PromptToolPolicy | undefined): boolean {
+	return hasScriptOnlyPolicy(policy) && policy!.scriptOnly!.includes(name);
+}
+
+/** Exposures Pi keeps callable from scripts while the tool is not declared to the model. */
+export function isScriptCallableExposure(exposure: unknown): boolean {
+	return exposure === "codemode" || exposure === "deferred";
 }
 
 export function hasResourcePolicy(policy: PromptResourcePolicy | undefined): boolean {

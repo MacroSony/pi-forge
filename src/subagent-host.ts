@@ -9,7 +9,7 @@ import {
 import type { LoadedAgentProfile } from "./agent-profile.ts";
 import type { AgentProfile } from "./codecs/agent-profile.ts";
 import { PromptCompilationContext } from "./compiler.ts";
-import { applyResourcePolicy, resourcePatternMatches } from "./policy.ts";
+import { applyResourcePolicy, isScriptOnlyTool, resourcePatternMatches } from "./policy.ts";
 import {
 	subagentPromptStackFingerprint,
 	subagentSourceProfileFingerprint,
@@ -302,7 +302,14 @@ export function negotiateForgeDelegationTools(
 	const sourceNames = Array.isArray(initial) ? names.filter((name) => initial.includes(name)) : names;
 	const stackSelectedToolNames = applyResourcePolicy(sourceNames, policy);
 	const selected = new Set(stackSelectedToolNames);
-	const effective = tools.filter((tool) => selected.has(tool.name) && toolAllowedByAccess(tool, access));
+	const permitted = tools.filter((tool) => selected.has(tool.name) && toolAllowedByAccess(tool, access));
+	// Backend catalogs carry no exposure, and a selected tool is declared to the
+	// delegated model. Withhold script-only tools rather than widen them to direct.
+	const effective = permitted.filter((tool) => !isScriptOnlyTool(tool.name, policy));
+	for (const tool of permitted) {
+		if (effective.includes(tool)) continue;
+		diagnostics.push({ level: "warning", code: "tools.script-only-withheld", path: `tools.scriptOnly.${tool.name}`, message: `Tool ${tool.name} is script-only in this preset and is not available to delegated subagents.` });
+	}
 	const unmatchedAllowPatterns = policy && "allow" in policy
 		? (policy.allow ?? []).filter((pattern) => pattern !== "*" && !names.some((name) => resourcePatternMatches(name, pattern)))
 		: [];
@@ -310,7 +317,7 @@ export function negotiateForgeDelegationTools(
 		diagnostics.push({ level: "warning", code: "tools.unmatched-allow", path: "tools.allow", message: `Tool allow pattern matches no backend tools: ${pattern}` });
 	}
 	for (const tool of tools) {
-		if (selected.has(tool.name) && !effective.includes(tool)) {
+		if (selected.has(tool.name) && !permitted.includes(tool)) {
 			diagnostics.push({ level: "info", code: "tools.access-filtered", path: `tools.${tool.name}`, message: `Tool ${tool.name} was removed by request access policy.` });
 		}
 	}
