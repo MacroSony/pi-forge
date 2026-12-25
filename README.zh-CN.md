@@ -16,15 +16,13 @@ pi-forge 为 [Pi](https://github.com/earendil-works/pi) 提供可视化上下文
 
 ## 安装与第一次使用
 
-Node.js 需要 **22.19 或更高版本**。Forge **0.5.14** 支持 Pi **0.87.x、0.99.0–0.99.2 与 1.0–1.10**，见[兼容与迁移说明](docs/zh-CN/guides/pi-1-compatibility.md)。
+Node.js 需要 **22.19 或更高版本**。Forge **0.6.0** 支持 Pi **0.87.x、0.99.0–0.99.2 与 1.0–1.11**，见[兼容与迁移说明](docs/zh-CN/guides/pi-1-compatibility.md)。
 
 Forge 需要 **上游 Pi**。oh-my-pi 等缺少 `systemPromptOptions` / `context_with_system` 的分支仍不受支持。检测到缺失的必要提示词输入后，Forge 每个会话只警告一次，拒绝新的预设/Profile 应用，并跳过预设编译与预览（#2）。Forge 仍独立应用其工具策略；检测不会中止 provider 请求派发，也不会回滚此前的选择或设置。
 
 全新会话的自动 Profile 设置及预设/工具选择可能在**首轮提示词兼容性得到观察之前**生效。这不是通用的启动检测：有效的提示词选项或成功注册 hook 都不能证明 `context_with_system` 会被调用。可用 `/preset use none` 显式禁用预设；新会话会重置检测锁定状态。详见[不受支持宿主的边界](docs/zh-CN/guides/pi-1-compatibility.md#不受支持宿主的边界)。
 
-> **开发分支（未发布）：** 新增 Pi 1.11 支持。下面的 npm 安装命令仍安装已发布的版本。
-
-> **版本提示：** 本文介绍 Forge **0.5.14** 兼容更新：在 0.5.13 的基础上增加 Pi 1.7–1.10 支持。工具策略和 Capability 执行语义保持不变。能力与可配置默认工具需要 0.5.5；可选 subagents 另有[兼容要求（英文）](docs/reference/subagent-host-port.md#tool-selection-compatibility)。
+> **0.6.0 迁移：** 新增 Pi 1.11 支持和 `tools.scriptOnly`。Pi 0.99 起，codemode 脚本应直接读取 `tools.forge_capability(...)` 的对象字段，不再解析字符串。直接调用仍显示文本。使用可选分身插件时，请[配套升级至 0.6.0](docs/reference/subagent-host-port.md#tool-selection-compatibility)。旧版 Forge 会忽略仅脚本限制。
 
 ```bash
 pi install npm:@zihanw/pi-forge
@@ -61,7 +59,7 @@ pi install npm:@zihanw/pi-forge
 
 ![工具选择：策略默认 read/ls 并添加 grep](https://raw.githubusercontent.com/MacroSony/pi-forge/1184033b0ea1c211dd55aca8a74e9d1bbaa33e2b/assets/readme/zh-CN/tool-selection.gif)
 
-尚未发布：预设还可以把支持的工具限制为仅供 codemode 脚本调用，模型不能直接调用。见[仅脚本工具](docs/zh-CN/concepts/prompt-stacks.md#仅脚本工具toolsscriptonly)。
+从 0.6.0 起，预设还可以把支持的工具限制为仅供 codemode 脚本调用，模型不能直接调用。见[仅脚本工具](docs/zh-CN/concepts/prompt-stacks.md#仅脚本工具toolsscriptonly)。
 
 详见 [工具策略参考（英文）](docs/reference/stack-schema.md#tool-and-skill-policy)。
 

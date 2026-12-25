@@ -2,7 +2,7 @@
 
 [中文文档](../README.md) · [English](../../guides/pi-1-compatibility.md)
 
-## 尚未发布：Pi 1.11
+## Forge 0.6.0：Pi 1.11
 
 开发 SDK 固定为 1.11.0，四个可选 Pi SDK peer 的 1.x 范围为 `>=1.0.0 <1.12.0`，旧宿主范围不变。Pi 1.11 会为只能通过脚本访问的工具提供直接调用错误提示。Forge 仍在实际工具调用处检查权限，不依赖提示文字。已发布的 0.5.14 不包含这次调整。
 
@@ -149,7 +149,7 @@ Pi 1.0 访问不存在的 `tools` 属性会抛错。检查存在性请用 `"name
 
 无活跃 Preset 或无限制性工具策略时，执行行为不变。仅 `tools.initial` 或仅 `allow: ["*"]` 不会启用新门禁；allow 列表含有非 `*` 项，或 deny 列表非空时才启用。已有的显式 Capability 移除仍生效。
 
-尚未发布：[`tools.scriptOnly`](../concepts/prompt-stacks.md#仅脚本工具toolsscriptonly) 和 [`forge_capability` 结构化返回值](../reference/capabilities.md#codemode-脚本中的返回值)依赖 Pi 0.99 新增的 API。在 Pi 0.87 中，仅脚本工具会被完全阻止，`forge_capability` 只返回文本。
+Forge 0.6.0：[`tools.scriptOnly`](../concepts/prompt-stacks.md#仅脚本工具toolsscriptonly) 和 [`forge_capability` 结构化返回值](../reference/capabilities.md#codemode-脚本中的返回值)依赖 Pi 0.99 新增的 API。在 Pi 0.87 中，仅脚本工具会被完全阻止，`forge_capability` 只返回文本。
 
 ### 已知限制
 

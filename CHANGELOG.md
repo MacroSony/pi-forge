@@ -8,13 +8,18 @@ In 0.x development, breaking changes may occur in minor releases and will be exp
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
+### Migration
+
+- **Breaking for scripts:** on Pi 0.99+, `tools.forge_capability(...)` returns an object, not text. Read fields directly instead of parsing the old string. Direct tool calls still display text.
+- Upgrade the optional `@zihanw/pi-forge-subagents` extension to 0.6.0 alongside Forge for matching tool negotiation. Earlier Forge versions ignore `tools.scriptOnly`: do not rely on that restriction after a downgrade.
+
 ### Added
 
 - Support Pi 1.11.x. Pin development SDKs to 1.11.0 and keep 1.10.0 as a compatibility lane.
-
 - Presets can list exact tool names in `tools.scriptOnly`. Forge does not declare these tools to the model and blocks direct calls, but codemode scripts may call them when the Preset or a Capability already authorizes them. The field grants no access and needs a tool registered with `codemode` or `deferred` exposure; otherwise the tool is blocked entirely, including on Pi 0.87, which has no exposure. Delegated subagents do not receive script-only tools. Presets without the field behave as before.
 - The **Policy** tab has a **Tool routes** table for editing script-only tools. It compares each tool's native exposure, the draft's base selection and Pi's active tools.
-- `forge_capability` returns structured results to codemode scripts on Pi 0.99 and later. The text the model sees and the authorization rules are unchanged.
 
 ## [0.5.14] - 2026-12-11
 

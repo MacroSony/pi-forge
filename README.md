@@ -16,15 +16,13 @@ pi-forge provides visual context composition, tool selection, reusable configura
 
 ## Install and first run
 
-Requires Node.js **22.19 or newer**. Forge **0.5.14** supports Pi **0.87.x, 0.99.0–0.99.2 and 1.0–1.10**; see [compatibility and migration](docs/guides/pi-1-compatibility.md).
+Requires Node.js **22.19 or newer**. Forge **0.6.0** supports Pi **0.87.x, 0.99.0–0.99.2 and 1.0–1.11**; see [compatibility and migration](docs/guides/pi-1-compatibility.md).
 
 Forge requires **upstream Pi**. Forks such as oh-my-pi without `systemPromptOptions` / `context_with_system` remain unsupported. On detecting missing required prompt inputs, Forge warns once per session, declines new preset/profile application, and skips preset compilation and preview (#2). Forge continues applying its tool policy independently; detection does not abort provider dispatch or roll back earlier selections/settings.
 
 Fresh-session auto-profile settings and preset/tool selection may apply **before first-turn prompt compatibility is observed**. Detection is not a universal startup check: valid prompt options or successful hook registration cannot prove that `context_with_system` will run. Use `/preset use none` to explicitly disable the preset; a new session resets the detection latch. See [unsupported-host boundaries](docs/guides/pi-1-compatibility.md#unsupported-host-boundaries).
 
-> **Development tree (unreleased):** adds Pi 1.11 support. The npm command below installs the published version.
-
-> **Version note:** This README describes Forge **0.5.14**, a compatibility update that adds Pi 1.7–1.10 support on top of 0.5.13. Tool-policy and Capability execution semantics are unchanged. Capabilities and configurable default tools require 0.5.5; optional subagents have a separate [compatibility requirement](docs/reference/subagent-host-port.md#tool-selection-compatibility).
+> **Migrating to 0.6.0:** Adds Pi 1.11 support and `tools.scriptOnly`. On Pi 0.99+, read fields from the object returned by `tools.forge_capability(...)` in codemode scripts instead of parsing a string. Direct calls still display text. If using optional subagents, [upgrade both to 0.6.0](docs/reference/subagent-host-port.md#tool-selection-compatibility). Older Forge versions ignore script-only restrictions.
 
 ```bash
 pi install npm:@zihanw/pi-forge
@@ -61,7 +59,7 @@ Choose which tools an agent may use and which are available by default. An allow
 
 ![Tool selection with policy defaults read/ls and adding grep](https://raw.githubusercontent.com/MacroSony/pi-forge/1184033b0ea1c211dd55aca8a74e9d1bbaa33e2b/assets/readme/en/tool-selection.gif)
 
-Unreleased: a Preset can also restrict supported tools to codemode scripts, so the model cannot call them directly. See [script-only tools](docs/reference/stack-schema.md#script-only-tools-toolsscriptonly).
+Since 0.6.0, a Preset can also restrict supported tools to codemode scripts, so the model cannot call them directly. See [script-only tools](docs/reference/stack-schema.md#script-only-tools-toolsscriptonly).
 
 See [Tool policy reference](docs/reference/stack-schema.md#tool-and-skill-policy).
 

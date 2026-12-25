@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) · [简体中文](../zh-CN/guides/pi-1-compatibility.md)
 
-## Unreleased: Pi 1.11
+## Forge 0.6.0: Pi 1.11
 
 The development SDK is pinned to 1.11.0. The four optional Pi SDK peers now cover `>=1.0.0 <1.12.0` on 1.x; earlier ranges are unchanged. Pi 1.11 can explain direct-call errors for script tools. Forge still checks permission at execution, independent of that wording. Published 0.5.14 does not include this change.
 
@@ -151,7 +151,7 @@ Sync retains already-active tools authorized by the effective set or same-source
 
 Without an active Preset or a restrictive tool policy, execution behavior is unchanged. `tools.initial` alone or `allow: ["*"]` alone does not enable the new gate; an allow list containing an entry other than `*`, or a nonempty deny list, does. Existing explicit Capability removals still apply.
 
-Unreleased: [`tools.scriptOnly`](../reference/stack-schema.md#script-only-tools-toolsscriptonly) and [structured `forge_capability` results](../reference/capabilities.md#results-in-codemode-scripts) rely on APIs added in Pi 0.99. On Pi 0.87, script-only tools are blocked entirely and `forge_capability` returns only text.
+Forge 0.6.0: [`tools.scriptOnly`](../reference/stack-schema.md#script-only-tools-toolsscriptonly) and [structured `forge_capability` results](../reference/capabilities.md#results-in-codemode-scripts) rely on APIs added in Pi 0.99. On Pi 0.87, script-only tools are blocked entirely and `forge_capability` returns only text.
 
 ### Known limitations
 
