@@ -6,6 +6,7 @@ import test from "node:test";
 import { chromium, type Browser } from "playwright-core";
 import { createCapabilityAgentHarness, type CapabilityAgentHarness } from "../tests/helpers/capability-agent-harness.ts";
 import type { WebEditorServer } from "../src/web-editor/types.ts";
+import { Type } from "typebox";
 import { initTheme } from "@earendil-works/pi-coding-agent";
 initTheme();
 
@@ -133,6 +134,74 @@ test("built App default tools: cross-preset isolation, source picker, save/use/p
 		assert.deepEqual(harness.getActiveToolNames(), ["fake_read", "forge_capability"]);
 		await page.locator("#stacksSurfaceBtn").click();
 		assert.equal(harness.streamContexts.length, 1, "one deliberate seed only; management never infers");
+		assert.equal(harness.fetchAttempts, 0);
+		assert.deepEqual(errors, []);
+	} finally {
+		await browser?.close();
+		try { if (harness && server) await harness.prompt("/preset ui stop"); } finally { await harness?.dispose(); rmSync(cwd, { recursive: true, force: true }); }
+	}
+});
+
+
+test("tool routes keep draft, native exposure and live activation distinct", { timeout: 35_000 }, async t => {
+	if (process.env.PI_FORGE_SKIP_BROWSER_TESTS === "1") { t.skip("browser tests explicitly disabled"); return; }
+	assert.ok(executablePath);
+	const cwd = mkdtempSync(join(tmpdir(), "forge-routes-ui-"));
+	const root = join(cwd, ".pi", "forge");
+	mkdirSync(join(root, "prompt-stacks"), { recursive: true });
+	writeFileSync(join(root, "config.json"), JSON.stringify({ webEditor: { locale: "en" } }));
+	const file = join(root, "prompt-stacks", "routes.json");
+	const allowed = ["fake_read", "catalog_lookup", "remote_tool", "forge_capability"];
+	const preset = { schemaVersion: 2, type: "pi-forge.prompt-stack", id: "routes", name: "Routes", autoActivate: true,
+		tools: { allow: allowed, initial: allowed }, items: [{ id: "role", kind: "block", role: "system", content: "Offline test." }] };
+	writeFileSync(file, JSON.stringify(preset));
+	let harness: CapabilityAgentHarness | undefined;
+	let browser: Browser | undefined;
+	let server: WebEditorServer | undefined;
+	try {
+		harness = await createCapabilityAgentHarness({ cwd, native: true, allowedTools: allowed, initialTools: allowed, responses: ["seed"],
+			extensionFactories: [pi => {
+				for (const [name, exposure] of [["catalog_lookup", "codemode"], ["remote_tool", "deferred"]] as const) {
+					pi.registerTool({ name, exposure, label: name, description: "Offline tool", parameters: Type.Object({}),
+						execute: async () => ({ content: [{ type: "text", text: "ok" }], details: {} }) });
+				}
+			}],
+		});
+		await harness.prompt("seed");
+		const log = console.log;
+		try { console.log = () => {}; await harness.prompt("/preset ui"); } finally { console.log = log; }
+		server = (globalThis as any).__piForgeWebEditor?.byCwd[cwd]?.server;
+		assert.ok(server);
+		browser = await chromium.launch({ executablePath, headless: true, args: process.platform === "linux" ? ["--no-sandbox"] : [] });
+		const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+		page.setDefaultTimeout(6000);
+		page.on("dialog", dialog => dialog.accept());
+		const errors: string[] = [];
+		page.on("pageerror", error => errors.push(error.message));
+		await page.goto(server.url);
+		await page.locator("#policyTabBtn").click();
+		const routes = page.locator("[data-tool-routes]");
+		await routes.locator("summary").click();
+		const item = (name: string) => routes.locator(`[data-route="${name}"]`);
+		assert.ok(await item("fake_read").locator("input").isDisabled());
+		assert.match(await item("catalog_lookup").innerText(), /codemode/);
+		assert.match(await item("remote_tool").innerText(), /deferred/);
+		await item("catalog_lookup").locator("input").check();
+		assert.match(await item("catalog_lookup").innerText(), /Script\s+Active/);
+		assert.equal(harness.getActiveToolNames().includes("catalog_lookup"), true, "editing is not activation");
+		await routes.getByRole("searchbox").fill("deferred");
+		assert.equal(await routes.locator("tbody tr").count(), 1);
+		await routes.getByRole("searchbox").fill("");
+		if (process.env.ROUTES_SCREENSHOT) await routes.screenshot({ path: process.env.ROUTES_SCREENSHOT });
+		await page.locator("#saveBtn").click();
+		await page.locator("#dirtyBadge").waitFor({ state: "hidden" });
+		assert.deepEqual(JSON.parse(readFileSync(file, "utf8")).tools.scriptOnly, ["catalog_lookup"]);
+		await page.locator("#reloadBtn").click();
+		assert.ok(await item("catalog_lookup").locator("input").isChecked());
+		await page.locator("#activateBtn").click();
+		await page.locator("#status").filter({ hasText: "Activated" }).waitFor();
+		assert.equal(harness.getActiveToolNames().includes("catalog_lookup"), false);
+		assert.equal(harness.getActiveToolNames().includes("remote_tool"), true);
 		assert.equal(harness.fetchAttempts, 0);
 		assert.deepEqual(errors, []);
 	} finally {

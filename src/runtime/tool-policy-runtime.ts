@@ -343,7 +343,7 @@ function filterToolSnippets(snippets: Record<string, string | undefined>, select
 }
 
 function normalizeToolResource(
-	tool: { name?: unknown; description?: unknown; promptSnippet?: unknown; sourceInfo?: unknown },
+	tool: { name?: unknown; description?: unknown; promptSnippet?: unknown; sourceInfo?: unknown; exposure?: unknown },
 	activeTools: Set<string>,
 	snippets: Record<string, string | undefined>,
 	baselineTools: Set<string>,
@@ -354,6 +354,7 @@ function normalizeToolResource(
 		description: stringValue(tool.description) ?? stringValue(tool.promptSnippet) ?? snippets[name],
 		source: sourceLabel(tool.sourceInfo),
 		group: sourceGroup(tool.sourceInfo),
+		...(typeof tool.exposure === "string" ? { exposure: tool.exposure } : {}),
 		active: activeTools.has(name),
 		baselineActive: baselineTools.has(name),
 	};

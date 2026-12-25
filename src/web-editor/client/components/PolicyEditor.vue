@@ -5,6 +5,7 @@ import { t, tp } from "../i18n.ts";
 import { matchesAnyPattern, seedDefaultTools } from "../tool-picker-helpers.ts";
 import type { EditorPromptStack, WebEditorPolicyResource } from "../types.ts";
 import ToolPicker from "./ToolPicker.vue";
+import ToolRoutes from "./ToolRoutes.vue";
 
 type PolicyKind = "tools" | "skills";
 type PolicyMode = "none" | "allow" | "deny";
@@ -46,9 +47,16 @@ const rows = reactive<Record<PolicyKind, PolicyRowState>>({
 const policyError = ref("");
 const customDefaultsEnabled = ref(false);
 const customDefaultTools = ref<string[]>([]);
+const scriptOnly = ref<string[]>([]);
+
+function setScriptOnly(names: string[]): void {
+	scriptOnly.value = names;
+	syncPolicies();
+}
 
 function initCustomDefaults(): void {
 	const policy = stackPolicyObject("tools");
+	scriptOnly.value = Array.isArray(policy.scriptOnly) ? [...policy.scriptOnly] : [];
 	if (Array.isArray(policy.initial)) {
 		customDefaultsEnabled.value = true;
 		customDefaultTools.value = [...(policy.initial as string[])];
@@ -182,6 +190,8 @@ function syncPolicies(): void {
 		if (row.mode === "deny" && patterns.length) policy.deny = patterns;
 
 		if (kind === "tools") {
+			if (scriptOnly.value.length) policy.scriptOnly = [...scriptOnly.value];
+			else delete policy.scriptOnly;
 			if (customDefaultsEnabled.value) {
 				policy.initial = [...customDefaultTools.value];
 			} else {
@@ -489,6 +499,17 @@ defineExpose({
 				<p class="advanced-desc">{{ t("polish.forms.policy.defaultsRulesHint") }}</p>
 			</details>
 		</div>
+
+		<ToolRoutes
+			class="policy-card"
+			:tools="props.resources.tools || []"
+			:mode="rows.tools.mode"
+			:patterns="selectedPatterns('tools')"
+			:initial="customDefaultsEnabled ? customDefaultTools : undefined"
+			:script-only="scriptOnly"
+			:refresh="refreshResources"
+			@change="setScriptOnly"
+		/>
 
 		<!-- Skill listing visibility section (explicitly not sandbox/execution guard) -->
 		<details

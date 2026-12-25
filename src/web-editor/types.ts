@@ -222,6 +222,8 @@ export interface WebEditorCreateStackOptions {
 }
 
 export interface WebEditorPolicyResource {
+	/** Host-reported exposure, absent on earlier hosts. It is not an execution permission. */
+	exposure?: string;
 	name: string;
 	description?: string;
 	source?: string;
