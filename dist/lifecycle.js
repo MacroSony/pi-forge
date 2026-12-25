@@ -128,7 +128,8 @@ export function registerLifecycleHandlers(pi, workspace, compileCycle, deps) {
         if (deps.isCapabilityRestoring?.()) {
             return { block: true, reason: "Forge is restoring tool policy. Please retry once restoration finishes." };
         }
-        const reason = deps.toolPolicyBlockReason(event.toolName, event.parentToolCallId);
+        const parent = "parentToolCallId" in event && typeof event.parentToolCallId === "string" ? event.parentToolCallId : undefined;
+        const reason = deps.toolPolicyBlockReason(event.toolName, parent);
         return reason ? { block: true, reason } : undefined;
     });
     pi.on("before_agent_start", async (event, ctx) => {

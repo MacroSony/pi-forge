@@ -13,7 +13,7 @@ const { ForgeCapabilityOutput, registerCapabilityTool } = await import("../src/c
 
 const BASE = ["fake_write", "fake_read", "fake_driver", "forge_capability"];
 /** Pi 0.99+; older hosts have neither codemode nor structured results. */
-const createCodemodeExtension = (SDK as { createCodemodeExtension?: typeof SDK.createCodemodeExtension }).createCodemodeExtension;
+const createCodemodeExtension = (SDK as { createCodemodeExtension?: () => import("@earendil-works/pi-coding-agent").ExtensionFactory }).createCodemodeExtension;
 
 function project(): string {
 	const cwd = mkdtempSync(join(tmpdir(), "pi-forge-cap-structured-"));

@@ -22,6 +22,8 @@ Forge requires **upstream Pi**. Forks such as oh-my-pi without `systemPromptOpti
 
 Fresh-session auto-profile settings and preset/tool selection may apply **before first-turn prompt compatibility is observed**. Detection is not a universal startup check: valid prompt options or successful hook registration cannot prove that `context_with_system` will run. Use `/preset use none` to explicitly disable the preset; a new session resets the detection latch. See [unsupported-host boundaries](docs/guides/pi-1-compatibility.md#unsupported-host-boundaries).
 
+> **Development tree (unreleased):** adds Pi 1.11 support. The npm command below installs the published version.
+
 > **Version note:** This README describes Forge **0.5.14**, a compatibility update that adds Pi 1.7–1.10 support on top of 0.5.13. Tool-policy and Capability execution semantics are unchanged. Capabilities and configurable default tools require 0.5.5; optional subagents have a separate [compatibility requirement](docs/reference/subagent-host-port.md#tool-selection-compatibility).
 
 ```bash

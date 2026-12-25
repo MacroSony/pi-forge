@@ -146,6 +146,7 @@ test("built App default tools: cross-preset isolation, source picker, save/use/p
 test("tool routes keep draft, native exposure and live activation distinct", { timeout: 35_000 }, async t => {
 	if (process.env.PI_FORGE_SKIP_BROWSER_TESTS === "1") { t.skip("browser tests explicitly disabled"); return; }
 	assert.ok(executablePath);
+	if (!("createCodemodeExtension" in await import("@earendil-works/pi-coding-agent"))) { t.skip("host lacks native tool exposure"); return; }
 	const cwd = mkdtempSync(join(tmpdir(), "forge-routes-ui-"));
 	const root = join(cwd, ".pi", "forge");
 	mkdirSync(join(root, "prompt-stacks"), { recursive: true });
@@ -162,7 +163,8 @@ test("tool routes keep draft, native exposure and live activation distinct", { t
 		harness = await createCapabilityAgentHarness({ cwd, native: true, allowedTools: allowed, initialTools: allowed, responses: ["seed"],
 			extensionFactories: [pi => {
 				for (const [name, exposure] of [["catalog_lookup", "codemode"], ["remote_tool", "deferred"]] as const) {
-					pi.registerTool({ name, exposure, label: name, description: "Offline tool", parameters: Type.Object({}),
+					const metadata = { name, exposure, label: name, description: "Offline tool" };
+					pi.registerTool({ ...metadata, parameters: Type.Object({}),
 						execute: async () => ({ content: [{ type: "text", text: "ok" }], details: {} }) });
 				}
 			}],

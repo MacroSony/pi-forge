@@ -2,6 +2,10 @@
 
 [Documentation](../README.md) · [简体中文](../zh-CN/guides/pi-1-compatibility.md)
 
+## Unreleased: Pi 1.11
+
+The development SDK is pinned to 1.11.0. The four optional Pi SDK peers now cover `>=1.0.0 <1.12.0` on 1.x; earlier ranges are unchanged. Pi 1.11 can explain direct-call errors for script tools. Forge still checks permission at execution, independent of that wording. Published 0.5.14 does not include this change.
+
 ## Forge 0.5.14: Pi 1.7–1.10
 
 Development SDKs are pinned to **1.10.0** and the four optional SDK peers expand to:
@@ -170,9 +174,9 @@ Published subagents 0.5.3 does not support `tools.initial`. Its pending feature 
 ```bash
 # Override both when testing a different host than the installed development SDK.
 PI_TEST_VERSION=0.87.0 TYPEBOX_TEST_VERSION=1.3.7 npm run check:packed
-PI_TEST_VERSION=1.10.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
+PI_TEST_VERSION=1.11.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
 ```
 
 Without overrides, packed checks use the coherent installed SDK family and its declared TypeBox version, not a hardcoded historical pin. Both consumers use normal npm peer resolution and check the installed versions. An optional sibling, when present, uses its declared runtime dependency; this is not a test of an unreleased local runtime.
 
-Ordinary Linux/macOS/Windows CI uses pinned Pi 1.10.0; explicit compatibility lanes (0.87.0 through 1.9.1, including 1.0.2) and scheduled latest-Pi probes run on Linux. CI on the exact release commit remains a release gate; this document does not record its result or any real-provider testing.
+Ordinary Linux/macOS/Windows CI uses pinned Pi 1.11.0; explicit compatibility lanes (0.87.0 through 1.10.0, including 1.0.2) and scheduled latest-Pi probes run on Linux. CI on the exact release commit remains a release gate; this document does not record its result or any real-provider testing.

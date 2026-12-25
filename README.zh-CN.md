@@ -22,6 +22,8 @@ Forge 需要 **上游 Pi**。oh-my-pi 等缺少 `systemPromptOptions` / `context
 
 全新会话的自动 Profile 设置及预设/工具选择可能在**首轮提示词兼容性得到观察之前**生效。这不是通用的启动检测：有效的提示词选项或成功注册 hook 都不能证明 `context_with_system` 会被调用。可用 `/preset use none` 显式禁用预设；新会话会重置检测锁定状态。详见[不受支持宿主的边界](docs/zh-CN/guides/pi-1-compatibility.md#不受支持宿主的边界)。
 
+> **开发分支（未发布）：** 新增 Pi 1.11 支持。下面的 npm 安装命令仍安装已发布的版本。
+
 > **版本提示：** 本文介绍 Forge **0.5.14** 兼容更新：在 0.5.13 的基础上增加 Pi 1.7–1.10 支持。工具策略和 Capability 执行语义保持不变。能力与可配置默认工具需要 0.5.5；可选 subagents 另有[兼容要求（英文）](docs/reference/subagent-host-port.md#tool-selection-compatibility)。
 
 ```bash

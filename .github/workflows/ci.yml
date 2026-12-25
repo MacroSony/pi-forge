@@ -53,11 +53,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Ordinary jobs cover pinned dev 1.10.0. Pushes and pull requests test
+        # Ordinary jobs cover pinned dev 1.11.0. Pushes and pull requests test
         # representative historic hosts (minimum, last 0.99, the 1.0.4
         # hiddenTools and 1.2 sendMessage boundaries, previous minor); the
         # weekly schedule and manual runs cover every supported historic host.
-        pi-version: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["0.87.0","0.87.1","0.99.0","0.99.1","0.99.2","1.0.0","1.0.1","1.0.2","1.0.4","1.1.0","1.2.0","1.3.0","1.4.0","1.5.0","1.6.0","1.7.0","1.8.0","1.9.0","1.9.1"]' || '["0.87.0","0.99.2","1.0.4","1.2.0","1.9.1"]') }}
+        pi-version: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["0.87.0","0.87.1","0.99.0","0.99.1","0.99.2","1.0.0","1.0.1","1.0.2","1.0.4","1.1.0","1.2.0","1.3.0","1.4.0","1.5.0","1.6.0","1.7.0","1.8.0","1.9.0","1.9.1","1.10.0"]' || '["0.87.0","0.99.2","1.0.4","1.2.0","1.10.0"]') }}
         include:
           - pi-version: "0.87.0"
             typebox-version: "1.3.7"

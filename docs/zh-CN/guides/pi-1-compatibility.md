@@ -2,6 +2,10 @@
 
 [中文文档](../README.md) · [English](../../guides/pi-1-compatibility.md)
 
+## 尚未发布：Pi 1.11
+
+开发 SDK 固定为 1.11.0，四个可选 Pi SDK peer 的 1.x 范围为 `>=1.0.0 <1.12.0`，旧宿主范围不变。Pi 1.11 会为只能通过脚本访问的工具提供直接调用错误提示。Forge 仍在实际工具调用处检查权限，不依赖提示文字。已发布的 0.5.14 不包含这次调整。
+
 ## Forge 0.5.14：Pi 1.7–1.10
 
 开发 SDK 固定为 **1.10.0**，四个可选 SDK peer 范围扩大为：
@@ -168,9 +172,9 @@ agent-core 实验 harness 的移除，不等于我们配套 runtime 使用的 co
 ```bash
 # 目标与已安装开发 SDK 不同时，请同时指定这两个版本。
 PI_TEST_VERSION=0.87.0 TYPEBOX_TEST_VERSION=1.3.7 npm run check:packed
-PI_TEST_VERSION=1.10.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
+PI_TEST_VERSION=1.11.0 TYPEBOX_TEST_VERSION=1.3.27 npm run check:packed
 ```
 
 不指定时，packed 检查读取一致的已安装 SDK family 及其声明的 TypeBox 版本，不再硬编码旧 pin。两个消费者都使用正常 npm peer 解析，并核对实际安装版本。如果存在 optional sibling，使用它声明的 runtime 依赖；不把这当成未发布本地 runtime 的测试。
 
-常规 Linux/macOS/Windows CI 使用固定的 Pi 1.10.0；显式兼容（0.87.0 至 1.9.1，含 1.0.2）与 scheduled latest 探针运行在 Linux。目标 release commit 的 CI 仍是发布门槛；本文不记录其结果，也不代表已完成真实 provider 验收。
+常规 Linux/macOS/Windows CI 使用固定的 Pi 1.11.0；显式兼容（0.87.0 至 1.10.0，含 1.0.2）与 scheduled latest 探针运行在 Linux。目标 release commit 的 CI 仍是发布门槛；本文不记录其结果，也不代表已完成真实 provider 验收。
