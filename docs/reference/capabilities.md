@@ -71,6 +71,8 @@ This **Preset tool-policy fragment** uses deny (not allow; the two policies are 
 
 A Capability can use `"tools": { "add": ["mcp__hitch"], "remove": [] }`. Once enabled, same-source children other than `mcp__hitch__delete` are authorized. Disabling it revokes that namespace access unless another effective parent still authorizes it. Use actual registered names from your session.
 
+Tools listed in [`tools.scriptOnly`](stack-schema.md#script-only-tools-toolsscriptonly) (unreleased) are an exception to retention: sync always removes them from the active list. A Capability can authorize such a tool, but only for nested calls.
+
 ### Known limitations
 
 - **Discovery:** codemode `ALL_TOOLS` / `searchTools()` and `tool_search` can still reveal unauthorized names. Forge blocks execution, not discovery.
@@ -96,6 +98,25 @@ Preset `capabilities` bindings support autonomous Agent activation when explicit
   - Disposed, restoring, or cross-session re-entry requests fail closed immediately.
 
 Agent list/status replies intentionally omit full rule bodies: list returns authored descriptions and effects; status reports activity metadata. This avoids duplicating request-only instructions into ordinary tool history and later summaries. Human CLI/Web inspection still displays the complete frozen content. Genuine dialogue and authored descriptions are not scrubbed.
+
+### Results in codemode scripts
+
+Unreleased. On Pi 0.99 or later, a codemode script receives an object from `tools.forge_capability(...)` instead of text:
+
+| Action | Result |
+|---|---|
+| `list` | `{ action, capabilities: [{ id, name?, description?, tools: { add, remove } }] }` |
+| `status` | `{ action, activeCount, active: [{ activationId, actor, source, bindingId?, tools: { add, remove } }], selectedTools }` |
+| `enable` | `{ action, activationId, idempotent }` |
+| `disable` | `{ action, activationId }` |
+
+```js
+const { capabilities } = await tools.forge_capability({ action: "list" });
+const target = capabilities.find(({ id }) => id === "write-tools");
+if (target) return await tools.forge_capability({ action: "enable", id: target.id });
+```
+
+Failed or unauthorized calls reject; they do not return an error object. Directly exposed tools added by `enable` become callable in the next codemode call, not later in the same script. `selectedTools` is Pi's active list, so it omits [script-only tools](stack-schema.md#script-only-tools-toolsscriptonly). Rule bodies are not included. Direct calls still give the model the same text, and Pi 0.87 uses only that text.
 
 ### Read-first Worker
 

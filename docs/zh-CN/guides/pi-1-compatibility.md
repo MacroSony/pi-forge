@@ -145,6 +145,8 @@ Pi 1.0 访问不存在的 `tools` 属性会抛错。检查存在性请用 `"name
 
 无活跃 Preset 或无限制性工具策略时，执行行为不变。仅 `tools.initial` 或仅 `allow: ["*"]` 不会启用新门禁；allow 列表含有非 `*` 项，或 deny 列表非空时才启用。已有的显式 Capability 移除仍生效。
 
+尚未发布：[`tools.scriptOnly`](../concepts/prompt-stacks.md#仅脚本工具toolsscriptonly) 和 [`forge_capability` 结构化返回值](../reference/capabilities.md#codemode-脚本中的返回值)依赖 Pi 0.99 新增的 API。在 Pi 0.87 中，仅脚本工具会被完全阻止，`forge_capability` 只返回文本。
+
 ### 已知限制
 
 - **发现：** codemode `ALL_TOOLS` / `searchTools()` 与 `tool_search` 仍可能显示未授权工具名。Forge 只阻断执行，不过滤发现。

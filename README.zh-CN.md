@@ -59,6 +59,8 @@ pi install npm:@zihanw/pi-forge
 
 ![工具选择：策略默认 read/ls 并添加 grep](https://raw.githubusercontent.com/MacroSony/pi-forge/1184033b0ea1c211dd55aca8a74e9d1bbaa33e2b/assets/readme/zh-CN/tool-selection.gif)
 
+尚未发布：预设还可以把支持的工具限制为仅供 codemode 脚本调用，模型不能直接调用。见[仅脚本工具](docs/zh-CN/concepts/prompt-stacks.md#仅脚本工具toolsscriptonly)。
+
 详见 [工具策略参考（英文）](docs/reference/stack-schema.md#tool-and-skill-policy)。
 
 ### 正则文本变换

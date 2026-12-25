@@ -46,6 +46,8 @@ For Presets containing `tools.initial`, both the host and the optional package m
 
 Forge 0.5.5 provides the host-side `tools.initial` support. Published `pi-forge-subagents` 0.5.3 is not compatible with `tools.initial`: it ignores the field during its independent negotiation. Use matching local optional-package checkouts until the optional package raises its Forge dependency floor to `^0.5.5` and completes its own release; the existing broad package dependency range is not a feature-compatibility guarantee.
 
+Unreleased: the host also withholds tools listed in `tools.scriptOnly` and reports `tools.script-only-withheld`. An optional package that does not apply the same rule can compute a different tool set and reject the plan with `plan.tool-negotiation`.
+
 This is an optional-package release gate, not a gate on the main Forge 0.5.5 release. The optional package must update its own manifests, runtime sequencing, backend/continuation coverage, lockfiles, and cross-package packed tests through its separately authorized process. No optional package or runtime publication is claimed here.
 
 ## Fingerprints

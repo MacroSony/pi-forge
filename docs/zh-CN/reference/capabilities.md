@@ -71,6 +71,8 @@ Pi-forge 引入了能力（Capabilities）：会话级动态提示词指令与�
 
 Capability 可配置 `"tools": { "add": ["mcp__hitch"], "remove": [] }`。启用后，除 `mcp__hitch__delete` 外的同来源子工具均获授权。关闭后撤销该命名空间权限，除非仍有其他有效父工具授权它。请使用会话中实际注册的名称。
 
+[`tools.scriptOnly`](../concepts/prompt-stacks.md#仅脚本工具toolsscriptonly)（尚未发布）列出的工具不适用上述保留规则：同步时总会移出激活列表。能力可以授权这类工具，但只能用于嵌套调用。
+
 ### 已知限制
 
 - **发现：** codemode `ALL_TOOLS` / `searchTools()` 与 `tool_search` 仍可能显示未授权工具名。Forge 只阻断执行，不过滤发现。
@@ -96,6 +98,25 @@ Preset 的 `capabilities` 绑定支持智能体自主选择与启用能力：
   - 在运行时已注销、正在恢复或会话上下文不一致时，调用直接 fail-closed 报错。
 
 Agent 的 list/status 回复不复制完整规则正文：list 提供作者填写的描述与效果，status 提供活动元数据，避免把仅请求内投影的规则再次塞进普通工具历史和后续摘要。人类 CLI/Web 仍可查看完整冻结正文；真实对话及作者填写的描述不会被过滤。
+
+### codemode 脚本中的返回值
+
+尚未发布。在 Pi 0.99 或更高版本中，codemode 脚本调用 `tools.forge_capability(...)` 得到的是对象，而不是文本：
+
+| 动作 | 返回值 |
+|---|---|
+| `list` | `{ action, capabilities: [{ id, name?, description?, tools: { add, remove } }] }` |
+| `status` | `{ action, activeCount, active: [{ activationId, actor, source, bindingId?, tools: { add, remove } }], selectedTools }` |
+| `enable` | `{ action, activationId, idempotent }` |
+| `disable` | `{ action, activationId }` |
+
+```js
+const { capabilities } = await tools.forge_capability({ action: "list" });
+const target = capabilities.find(({ id }) => id === "write-tools");
+if (target) return await tools.forge_capability({ action: "enable", id: target.id });
+```
+
+调用失败或未获授权时会抛出错误，不会返回错误对象。`enable` 添加的 direct 工具要到下一次 codemode 调用才可用，同一脚本的后续代码不能调用。`selectedTools` 是 Pi 的激活列表，因此不含[仅脚本工具](../concepts/prompt-stacks.md#仅脚本工具toolsscriptonly)。返回值不包含规则正文。模型直接调用时看到的文本不变；Pi 0.87 只使用该文本。
 
 ### Read-first Worker
 

@@ -102,6 +102,14 @@ The **Policy** tab includes an opt-in default tools editor (`tools.initial?: str
 - **Authoritative ceiling:** The advanced literal and wildcard allow/deny policy is retained and acts as an authoritative ceiling; tools blocked by allow/deny cannot be selected as defaults.
 - **Runtime behavior:** Configured defaults serve as the active base while the preset is active (not a one-time reset per turn). Disabling a capability recomputes defaults plus remaining active capabilities; disabling the preset restores the reconciled session baseline, while switching recomputes under the new Preset and remaining unbound capabilities.
 
+### Tool routes (unreleased)
+
+**Tool routes** in the **Policy** tab edits [`tools.scriptOnly`](../reference/stack-schema.md#script-only-tools-toolsscriptonly):
+
+- **Native exposure** is what Pi reports for the tool; **Unknown** means the host did not report it.
+- **Draft base** is the draft's selection before Capabilities. **Live** is Pi's active list at the last refresh. Neither guarantees that a call will run.
+- **Script only** can be checked only for `codemode` and `deferred` tools. Saved names that are missing or unsupported stay listed until you clear them; an unsupported tool is blocked entirely.
+
 ### Capability bindings tab
 
 Capability bindings are managed in the peer **Capability bindings** tab:

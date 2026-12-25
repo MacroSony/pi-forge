@@ -126,6 +126,7 @@ This file tracks the currently implemented feature surface for agent profiles, t
 - Tool policy is enforced with `pi.setActiveTools()` and restored when prompt stacks are disabled or switched to an unrestricted stack.
 - Tool policy preserves later extension tool additions in the restorable baseline while keeping them filtered from an active restrictive stack.
 - A `tool_call` guard blocks tools outside the active stack policy even if another extension later changes Pi's active tool list.
+- Optional `tools.scriptOnly` (unreleased) limits authorized `codemode`/`deferred` tools to nested calls, such as those from codemode scripts.
 - Rendered `tools` slots, template paths such as `{{ runtime.selectedToolsText }}`, and `tool-guidelines` respect stack tool policy.
 - Rendered `skills` slots respect stack skill policy and continue to hide skills marked `disableModelInvocation`.
 - Skill policy controls model-visible skill listings rendered by pi-forge; it does not disable explicit skill invocation and is not a security boundary.
@@ -287,6 +288,7 @@ This file tracks the currently implemented feature surface for agent profiles, t
 - Re-verifies project trust, active Preset existence, binding existence, `modelCallable: true`, and current tool policy on every call.
 - Strict actor ownership: agent can only activate authorized bindings; agent `disable` can only stop its own agent-owned activations; agent cannot stop human rules, reset capabilities, add arbitrary prompt text, or remove `forge_capability`.
 - Repeated use is idempotent and does not take over ownership from user to agent.
+- Structured results for codemode scripts on Pi 0.99+ (unreleased).
 - Fences against disposed runtimes, restoring sessions, and cross-session re-entry.
 
 ## Web Editor Capabilities and Session Activity

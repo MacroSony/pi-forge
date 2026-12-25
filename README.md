@@ -59,6 +59,8 @@ Choose which tools an agent may use and which are available by default. An allow
 
 ![Tool selection with policy defaults read/ls and adding grep](https://raw.githubusercontent.com/MacroSony/pi-forge/1184033b0ea1c211dd55aca8a74e9d1bbaa33e2b/assets/readme/en/tool-selection.gif)
 
+Unreleased: a Preset can also restrict supported tools to codemode scripts, so the model cannot call them directly. See [script-only tools](docs/reference/stack-schema.md#script-only-tools-toolsscriptonly).
+
 See [Tool policy reference](docs/reference/stack-schema.md#tool-and-skill-policy).
 
 ### Regex transformations

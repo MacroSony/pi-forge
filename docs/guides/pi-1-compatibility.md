@@ -147,6 +147,8 @@ Sync retains already-active tools authorized by the effective set or same-source
 
 Without an active Preset or a restrictive tool policy, execution behavior is unchanged. `tools.initial` alone or `allow: ["*"]` alone does not enable the new gate; an allow list containing an entry other than `*`, or a nonempty deny list, does. Existing explicit Capability removals still apply.
 
+Unreleased: [`tools.scriptOnly`](../reference/stack-schema.md#script-only-tools-toolsscriptonly) and [structured `forge_capability` results](../reference/capabilities.md#results-in-codemode-scripts) rely on APIs added in Pi 0.99. On Pi 0.87, script-only tools are blocked entirely and `forge_capability` returns only text.
+
 ### Known limitations
 
 - **Discovery:** codemode `ALL_TOOLS` / `searchTools()` and `tool_search` can still reveal unauthorized names. Forge blocks execution, not discovery.

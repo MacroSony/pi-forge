@@ -129,6 +129,34 @@ The `tools` policy optionally accepts an `initial` list:
 - **Preset baseline behavior:** Configured initial tools serve as the active base for as long as the preset remains active—not a one-time reset per turn. Calling `/capability disable` or `/capability reset` returns the session to the preset defaults (plus any remaining active capabilities). Disabling restores the reconciled session baseline; switching recomputes under the new Preset and remaining unbound capabilities.
 - **Compatibility:** Stacks declaring `tools.initial` require Forge 0.5.5 or newer. Older Forge versions may ignore `tools.initial` and revert to legacy selection behavior (selective allow selects catalog matches; unrestricted/deny retains or filters the session baseline), so the field is not downgrade-compatible. The minimum host requirement remains Pi 0.87.0 (published 0.5.7 peer range was `>=0.87.0 <0.88.0`; unreleased source compatibility supports `>=0.87.0 <0.88.0 || 0.99.0 || 0.99.1 || 0.99.2 || >=1.0.0 <1.1.0`; see [Pi 1.0 compatibility guide](../guides/pi-1-compatibility.md)).
 
+### Script-only tools (`tools.scriptOnly`)
+
+> Unreleased. Older Forge versions ignore this field, so tools the Preset authorizes may be called directly there.
+
+`scriptOnly` lists tools that codemode scripts may call but the model may not call directly:
+
+```json
+{
+  "tools": {
+    "allow": ["read", "codemode", "pet_lookup"],
+    "initial": ["read", "codemode", "pet_lookup"],
+    "scriptOnly": ["pet_lookup"]
+  }
+}
+```
+
+Here the model sees `read` and `codemode`; a script can run `await tools.pet_lookup({})`. Codemode itself must be available and enabled.
+
+- **Exact names:** Wildcards are rejected. Listing a namespace parent such as `mcp` does not cover `mcp__*` children.
+- **Not a grant:** The tool must still be authorized by `initial`, the policy-derived base, an active Capability, or an authorized same-source namespace parent. Otherwise nested calls are blocked too. With only `scriptOnly` set, the base is the tools that were active before the Preset, which often excludes codemode and deferred tools; add the name to `initial` or a selective `allow`. A listed name blocked by allow/deny only produces a warning.
+- **Declaration:** Forge removes the tool from Pi's active list, so it is not declared to the model. If `tool_search` activates it, direct calls stay blocked and the next policy sync removes it again. That activation does not authorize it. Codemode discovery may still show its name.
+- **Nested calls:** Forge recognizes them by the `parentToolCallId` Pi attaches. This is not limited to codemode: another tool that runs tools through Pi's nested-call API is treated the same way.
+- **Supported tools:** Pi must report the tool's exposure as `codemode` or `deferred`. Listing any other tool, such as one with `direct` exposure, blocks it both directly and from scripts. Forge does not change a tool's exposure.
+- **Older hosts:** Pi 0.87 has no exposure or codemode, so listed tools are unavailable there. Script-only use needs Pi 0.99 or later.
+- **Subagents:** Script-only tools are withheld from delegated subagents, with a warning.
+
+An omitted or empty list changes nothing.
+
 Tool policy changes Pi's active tool list, is reasserted before input/turns, and has a tool-call guard. It preserves external additions in the restorable baseline and restores that baseline when policy no longer applies or the extension shuts down.
 
 Skill policy filters only pi-forge-rendered skill slots. It does not disable explicit invocation and is not a capability boundary. `append`/`prepend` may retain Pi's unfiltered base skill text, so validation warns.
